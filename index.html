@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control System Exposure Day · Stratus Automation</title>
+<style>
+:root{--navy:#00009C;--tint:#E8EAF6;--amb:#F29D00;--ink:#1a1a2e;--dim:#5f6485;--line:#d7daee;--grn:#1E9E3A;--red:#D32F2F}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0b2e;font-family:Arial,Helvetica,sans-serif;color:var(--ink);overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;flex-shrink:0;position:relative;transform-origin:center center;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden}
+.slide{position:absolute;inset:0;display:none;background:#fff}
+.slide.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+/* content frame */
+.sh{position:absolute;left:0;top:0;right:0;height:112px;background:#fff;border-bottom:7px solid var(--navy);box-shadow:0 4px 0 #222}
+.sh:after{content:"";position:absolute;right:0;top:0;bottom:-7px;width:90px;background:var(--navy);clip-path:polygon(62% 0,100% 0,100% 100%,0 100%)}
+.st{position:absolute;left:56px;top:22px;right:330px;font-size:34px;font-weight:bold;color:var(--navy);line-height:1.15}
+.ss{position:absolute;left:56px;top:72px;font-size:17px;color:var(--amb);font-weight:bold;letter-spacing:.5px}
+.sh img{position:absolute;right:105px;top:18px;height:74px}
+.sb{position:absolute;left:56px;right:56px;top:140px;bottom:52px}
+.sf{position:absolute;left:0;right:0;bottom:0;height:34px;background:var(--navy);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sf .pn{position:absolute;right:20px;font-weight:bold}
+/* blocks */
+.lead{font-size:21px;color:var(--ink);margin:0 0 18px}
+.note{position:absolute;left:0;right:0;bottom:0;background:var(--tint);border-left:6px solid var(--amb);padding:12px 18px;font-size:18px}
+.note b{color:var(--navy)}
+.grid{display:grid;gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-top:5px solid var(--navy);border-radius:8px;padding:18px;box-shadow:0 2px 8px rgba(0,0,80,.07)}
+.card h3{margin:10px 0 4px;color:var(--navy);font-size:22px}
+.card .sub{color:var(--amb);font-weight:bold;font-size:16px;margin-bottom:8px}
+.card ul{margin:6px 0 0;padding-left:20px;font-size:17px;line-height:1.5}
+.ic{width:58px;height:58px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center}
+.ic img{width:32px;height:32px}
+.steps{display:flex;gap:10px;align-items:stretch}
+.step{flex:1;text-align:center;background:var(--tint);border-radius:10px;padding:16px 10px;position:relative}
+.step .n{width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;font-weight:bold;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.step b{display:block;color:var(--navy);font-size:19px;margin-bottom:6px}
+.step span{font-size:16px;color:var(--ink)}
+.step:not(:last-child):after{content:"▶";position:absolute;right:-12px;top:28px;color:var(--amb);font-size:16px}
+table.t{width:100%;border-collapse:collapse;font-size:17px}
+table.t th{background:var(--navy);color:#fff;text-align:left;padding:10px 12px}
+table.t td{padding:9px 12px;border-bottom:1px solid var(--line)}
+table.t tr:nth-child(even) td{background:#f5f6fc}
+.fig{display:block;max-width:100%;max-height:100%;object-fit:contain;margin:auto}
+.cap{font-size:14px;color:var(--dim);text-align:center;margin-top:6px}
+.bul{font-size:20px;line-height:1.55;padding-left:24px;margin:0}
+.bul b{color:var(--navy)}
+.panel{background:var(--tint);border-radius:10px;padding:16px 20px}
+.panel h3{margin:0 0 8px;color:var(--navy);font-size:21px}
+.panel ul{margin:0;padding-left:20px;font-size:17px;line-height:1.55}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+/* divider */
+.div{background:var(--navy);color:#fff}
+.div .tab{position:absolute;right:0;top:0;width:360px;height:120px;background:#fff;clip-path:polygon(0 0,100% 0,100% 100%,14% 100%)}
+.div .tab img{position:absolute;right:40px;top:22px;height:76px}
+.div .bk{position:absolute;left:90px;top:250px;font-size:30px;color:var(--amb);font-weight:bold;letter-spacing:2px}
+.div .bt{position:absolute;left:90px;top:300px;font-size:58px;font-weight:bold;max-width:900px;line-height:1.1}
+.div .bl{position:absolute;left:90px;top:236px;width:80px;height:5px;background:var(--amb)}
+.div .cp{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;opacity:.85}
+/* title */
+.title{background:#fff center/cover no-repeat}
+.title .tt{position:absolute;left:120px;top:210px;width:510px;color:#fff}
+.title .tt .k{font-size:16px;letter-spacing:3px;color:var(--amb);font-weight:bold}
+.title .tt h1{font-size:38px;margin:12px 0 8px;line-height:1.15}
+.title .tt h2{font-size:22px;font-weight:normal;margin:0 0 28px;opacity:.9}
+.title .tt .who{font-size:16px;line-height:1.5;border-top:1px solid rgba(255,255,255,.4);padding-top:14px}
+/* demo */
+.demo{display:grid;grid-template-columns:350px 1fr;gap:20px;height:100%}
+.live{display:inline-block;background:var(--red);color:#fff;font-weight:bold;padding:5px 12px;border-radius:4px;font-size:15px;letter-spacing:2px}
+.dl{list-style:none;padding:0;margin:12px 0;counter-reset:d}
+.dl li{counter-increment:d;font-size:16px;line-height:1.35;margin-bottom:9px;padding-left:38px;position:relative}
+.dl li:before{content:counter(d);position:absolute;left:0;top:-2px;width:27px;height:27px;border-radius:50%;background:var(--navy);color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:14px}
+.watch{background:#fff8e8;border-left:5px solid var(--amb);padding:10px 14px;font-size:14px;line-height:1.5}
+.watch b{color:#a86400}
+.simf{width:100%;height:100%;border:2px solid var(--navy);border-radius:8px;background:#fff}
+/* states */
+.states{display:flex;gap:10px}
+.state{flex:1;border-radius:10px;padding:14px;text-align:center;color:#fff}
+.state b{display:block;font-size:19px}.state span{font-size:15px}
+/* buttons */
+.try{position:absolute;right:340px;top:62px;z-index:5;background:var(--amb);color:#fff;border:none;border-radius:6px;padding:10px 16px;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.try:hover{background:#d98a00}
+/* UI chrome */
+#bar{white-space:nowrap;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(0,0,60,.85);padding:6px 10px;border-radius:24px;color:#fff;font-size:13px;opacity:0;transition:.3s;z-index:20}
+body:hover #bar{opacity:1}
+#bar button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:16px;padding:5px 12px;cursor:pointer;font-size:13px}
+#bar button:hover{background:rgba(255,255,255,.15)}
+#prog{position:fixed;left:0;top:0;height:4px;background:var(--amb);z-index:20;transition:width .3s}
+#ov{position:fixed;inset:0;background:rgba(0,0,40,.95);z-index:30;display:none;overflow:auto;padding:30px}
+#ov.on{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;align-content:start}
+#ov div{background:#fff;border-radius:6px;padding:12px;cursor:pointer;font-size:14px;border-left:5px solid var(--navy)}
+#ov div:hover{border-left-color:var(--amb)}
+#ov div small{color:var(--amb);font-weight:bold;display:block}
+#simbox{position:fixed;inset:3vh 3vw;z-index:40;display:none;background:#fff;border-radius:10px;box-shadow:0 0 0 100vmax rgba(0,0,40,.7)}
+#simbox.on{display:block}
+#simbox iframe{width:100%;height:100%;border:0;border-radius:10px}
+#simbox button{position:absolute;right:-14px;top:-14px;width:36px;height:36px;border-radius:50%;border:none;background:var(--amb);color:#fff;font-size:20px;cursor:pointer}
+#notes{position:fixed;right:0;top:0;bottom:0;width:420px;background:#fff;z-index:25;transform:translateX(100%);transition:.25s;overflow:auto;padding:18px 20px;font-size:14px;line-height:1.55;box-shadow:-4px 0 20px rgba(0,0,0,.4)}
+#notes.on{transform:none}
+#notes h4{margin:12px 0 4px;color:var(--navy);font-size:13px;letter-spacing:1px}
+#notes .key{background:#fff8e8;border-left:4px solid var(--amb);padding:8px 10px;font-weight:bold}
+#notes .top{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+/* ===== Friendly Stratus look ===== */
+html,body{background:linear-gradient(135deg,#1a1a6e,#00009C 60%,#2a2ab0)}
+#stage{border-radius:14px}
+.slide:not(.div):not(.title){background:linear-gradient(160deg,#E9ECFF 0%,#F6F7FF 50%,#FFF3E0 100%)}
+.sh{border-radius:0 0 22px 22px;border-bottom:6px solid var(--navy);box-shadow:0 6px 18px rgba(0,0,156,.15)}
+.sh:after{border-radius:0 0 22px 0}
+.sf{border-radius:16px 16px 0 0}
+.card{border:none;border-top:none;border-radius:20px;box-shadow:0 8px 22px rgba(0,0,156,.09);padding:20px}
+.grid .card:nth-child(5n+1){background:#fff;box-shadow:inset 0 6px 0 #00009C,0 8px 22px rgba(0,0,156,.09)}
+.grid .card:nth-child(5n+2){background:#fff;box-shadow:inset 0 6px 0 #F29D00,0 8px 22px rgba(0,0,156,.09)}
+.grid .card:nth-child(5n+3){background:#fff;box-shadow:inset 0 6px 0 #1E9E3A,0 8px 22px rgba(0,0,156,.09)}
+.grid .card:nth-child(5n+4){background:#fff;box-shadow:inset 0 6px 0 #7B4DD6,0 8px 22px rgba(0,0,156,.09)}
+.grid .card:nth-child(5n+5){background:#fff;box-shadow:inset 0 6px 0 #0E9BB0,0 8px 22px rgba(0,0,156,.09)}
+.grid .card:nth-child(5n+2) .ic{background:#F29D00}.grid .card:nth-child(5n+3) .ic{background:#1E9E3A}.grid .card:nth-child(5n+4) .ic{background:#7B4DD6}.grid .card:nth-child(5n+5) .ic{background:#0E9BB0}
+.ic{box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.panel{background:#fff;border-radius:20px;box-shadow:0 8px 22px rgba(0,0,156,.08)}
+.step{background:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,156,.08)}
+.step:nth-child(2n) .n{background:#F29D00}
+table.t{border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,156,.08);background:#fff}
+table.t tr:nth-child(even) td{background:#F4F5FF}
+.note{border-radius:16px;border-left:none;background:#FFF3D6;box-shadow:0 4px 14px rgba(242,157,0,.18)}
+.note:before{content:"💡 "}
+.fig{border-radius:14px}
+.watch{border-radius:0 14px 14px 0}
+.simf{border-radius:16px;border:3px solid var(--navy);box-shadow:0 8px 22px rgba(0,0,156,.15)}
+.state{border-radius:18px;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.try{border-radius:999px;padding:10px 20px}
+.div{background:radial-gradient(circle at 80% 90%,#2b2bd0 0%,#00009C 45%,#000070 100%)}
+.div:before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;right:-140px;bottom:-200px;background:rgba(242,157,0,.18)}
+.div:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:260px;bottom:-120px;background:rgba(255,255,255,.07)}
+.div .tab{border-radius:0 0 0 26px}
+#bar{border-radius:999px}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="wrap"><div id="stage"></div></div>
+<div id="bar"><button id="bPrev">◀</button><span id="pg"></span><button id="bNext">▶</button><button id="bOv">☰ Slides</button><button id="bFs">⛶ Full screen</button></div>
+<div id="ov"></div>
+<div id="simbox"><button id="simX">✕</button><iframe id="simI" title="Simulator"></iframe></div>
+<div id="notes"></div>
+<script>
+const LOGO='img/logo.png', TITLEBG='img/title_bg.png', SIM='sim.html';
+const NOTES={};
+const COPY='Copyright © Stratus Automation 2026. All rights reserved.';
+const B1='Block 1 · What Control Systems Does',B2='Block 2 · PLC & Signals',B3='Block 3 · Motion & Field Devices',B4='Block 4 · Safety, Handshakes & Commissioning';
+const I=f=>`<div class="ic"><img src="img/${f}.png" alt=""></div>`;
+const ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const tbl=r=>'<table class="t"><tr>'+r[0].map(h=>'<th>'+h+'</th>').join('')+'</tr>'+r.slice(1).map(x=>'<tr>'+x.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+const cards=(cols,a)=>`<div class="grid" style="grid-template-columns:repeat(${cols},1fr)">`+a.map(c=>`<div class="card">${c.i?I(c.i):''}<h3>${c.t}</h3>${c.s?`<div class="sub">${c.s}</div>`:''}${c.l?ul(c.l):''}</div>`).join('')+'</div>';
+const steps=a=>'<div class="steps">'+a.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><b>${s[0]}</b><span>${s[1]||''}</span></div>`).join('')+'</div>';
+const note=(h)=>`<div class="note">${h}</div>`;
+const fig=(f,h,cap)=>`<div style="height:${h}px;display:flex;flex-direction:column"><img class="fig" style="flex:1;min-height:0" src="img/${f}.png" alt="">${cap?`<div class="cap">${cap}</div>`:''}</div>`;
+const demo=(sim,lst,watch,eq)=>`<div class="demo"><div><span class="live">LIVE DEMO</span> <span style="font-size:14px;color:var(--dim)">on the simulator. Follow along on your phone.</span><ol class="dl">${lst.map(x=>'<li>'+x+'</li>').join('')}</ol><div class="watch"><b>Watch for:</b> ${watch}</div><div style="font-size:12px;color:var(--dim);margin-top:8px">${eq}</div></div><iframe class="simf" data-src="${SIM}#${sim}" title="Simulator"></iframe></div>`;
+
+/* ===== SLIDES (1:1 with the PowerPoint deck) ===== */
+const S=[
+{k:'title'},
+{t:'Agenda – Control System Exposure Day',s:'1-day exposure for Electrical R&D, Mechanical and Control',b:`<div style="max-width:900px;margin:10px auto">${tbl([['Block','Topic','Time'],['1','What Control Systems Does','1 h'],['2','PLC &amp; Signals + Demo 1','1.5 h'],['3','Motion &amp; Field Devices + Demo 2','1.5 h'],['4','Safety, Handshakes &amp; Commissioning + Demo 3','1.5 h'],['5','Kahoot quiz &amp; wrap-up','30 min'],['6','Breaks &amp; lunch','as scheduled']])}</div>`},
+{k:'div',n:1,t:'What Control Systems Does'},
+{t:"Today's Goals",s:B1,b:`<div class="two"><div class="panel"><h3>By the end of today you will</h3><ol class="bul" style="font-size:18px">
+<li>Understand what the Control Systems team does in a project</li><li>Speak the basic language: PLC, I/O, sensors, actuators, motion</li><li>See where Control meets Electrical and Mechanical work</li><li>Watch three live demos and try them yourself in the simulator</li><li>Know who to ask – and what to hand over – on your next project</li></ol></div>
+<div class="panel" style="background:#fff;border:1px solid var(--line)"><h3>Four blocks, three live demos</h3><ol class="dl" style="margin-top:14px">${[['What Control Systems Does','Role, hand-offs, architecture'],['PLC &amp; Signals','Controller, I/O, wiring, networks · Demo 1'],['Motion &amp; Field Devices','Sensors, actuators, servo/stepper · Demo 2'],['Safety, Handshakes &amp; Commissioning','Safety, site interfaces · Demo 3']].map(x=>`<li style="font-size:17px;margin-bottom:14px"><b style="color:var(--navy)">${x[0]}</b><br><span style="color:var(--dim);font-size:15px">${x[1]}</span></li>`).join('')}</ol></div></div>
+${note('<b>Format</b> &nbsp; No laptop or software needed – the trainer demonstrates on a web simulator of the NX1P2 + stepper, and you can follow along on your phone')}`},
+{t:'A Machine Works Like a Human Body',s:B1,b:`<p class="lead">Every automated machine has the same five building blocks – each department owns some of them</p>${cards(5,[
+{i:'160bdb81e9',t:'Brain',s:'Controller / PLC',l:['Control team','Runs the program']},{i:'1802143904',t:'Eyes &amp; Ears',s:'Sensors',l:['Mechanical mounts','Electrical wires']},
+{i:'786144e998',t:'Hands &amp; Feet',s:'Actuators',l:['Cylinders, motors, axes','Mechanical designs']},{i:'520084417b',t:'Face',s:'HMI',l:['Operator screen','Control team']},{i:'f5afdfb48d',t:'Nerves',s:'Wiring &amp; network',l:['Electrical design','24 VDC, EtherCAT']}])}`},
+{t:'Where Control Fits in a Machine Project',s:B1,b:`<div style="margin-top:20px">${steps([['Requirement','Customer spec, cycle time, interfaces'],['Control philosophy','How the machine must behave, step by step'],['Mech &amp; Elec design','Layout, actuators, sensors, panel, wiring'],['Programming','PLC, HMI, motion; tested in simulation'],['Commission','Power-up, I/O check, tuning, dry run'],['Handover','FAT / SAT, training, documents']])}</div>${note('<b>Every arrow is a hand-off</b> &nbsp; Late or unclear information between departments is the most common cause of delays on site.')}`},
+{t:'Who Hands What to Whom',s:B1,b:tbl([['Department','Gives to Control','Gets from Control'],['Mechanical','Actuator &amp; sensor list, strokes, loads, screw lead / gear ratio, layout','Sequence &amp; timing, sensor positions, motion limits'],['Electrical R&amp;D','Panel &amp; wiring drawings, power supplies, terminals, network layout','I/O list, device types (PNP/NPN), power per device'],['Project / customer','Requirements, cycle time, interface to other machines','Control philosophy, alarm list, test plan'],['Control Systems','–','PLC &amp; HMI program, commissioning, operator training']])+note('<b>Note</b> &nbsp; The I/O list is the shared contract between Mechanical, Electrical and Control')},
+{t:'Centralised vs Distributed Machine Architecture',s:B1,b:`<div class="two"><div class="panel"><h3>Centralised</h3>${ul(['All I/O wired back to one cabinet','Simple for small machines','Long cable runs'])}${fig('3997bc58f4',220)}</div><div class="panel"><h3>Distributed</h3>${ul(['Remote I/O near each station','One network cable','Less wiring, easier expansion'])}${fig('d3e47ab989',220)}</div></div>
+<div class="two" style="margin-top:14px;font-size:16px"><div><b style="color:var(--navy)">Electrical impact:</b> cabinet size, cable trays, number of cores and terminals</div><div><b style="color:var(--navy)">Mechanical impact:</b> space and mounting for remote I/O boxes and cable chains</div></div>`,try:'net'},
+{t:'What Control Engineers Do Day-to-Day',s:B1,b:cards(4,[{i:'4c0c246ca2',t:'Design',l:['Control philosophy','I/O list, device selection']},{i:'692bb1ca1c',t:'Program',l:['PLC logic, HMI screens','Motion and communication']},{i:'07d45dffc5',t:'Test',l:['Simulation in Sysmac Studio','Factory acceptance test']},{i:'a6bf710852',t:'Commission',l:['Power-up, tuning on site','Fault finding, handover']}])+note('<b>Key point</b> &nbsp; Our tools: Omron NX1P2 controller · Sysmac Studio software · EtherCAT drives')},
+{t:'Block 1 – What This Means for You',s:B1,b:cards(3,[{i:'9a7de6422e',t:'Electrical R&amp;D',l:['Send panel and wiring data early','Agree the I/O list format']},{i:'6c7028dc3a',t:'Mechanical',l:['Share actuator and sensor list','Give strokes, loads, lead/ratio']},{i:'29d0406379',t:'Control',l:['Write the control philosophy first','Keep everyone updated on changes']}])},
+{k:'div',n:2,t:'PLC &amp; Signals'},
+{t:'Meet the NX1P2-9024DT – Our Training Controller',s:B2,b:fig('9113ead0bf',470,'Omron NX1P2 machine controller – 14 inputs, 10 outputs, EtherCAT for drives, EtherNet/IP for PC/HMI')},
+{t:'How a PLC Thinks: the Scan Cycle',s:B2,b:`<div style="margin-top:10px">${steps([['Read inputs','Snapshot of every sensor and button'],['Run program','Logic decides what to do'],['Motion','Axis commands updated'],['Write outputs','Valves, motors, lamps switched'],['Repeat','Every few milliseconds, forever']])}</div>${note('<b>Why it matters to you</b> &nbsp; A very short sensor pulse can be missed – tell Control if a signal is faster than a few milliseconds.')}`,try:'io'},
+{t:'Digital and Analog Signals',s:B2,b:cards(4,[{i:'9b42866b31',t:'Digital input',s:'ON / OFF',l:['Pushbutton, proximity sensor','Reed switch']},{i:'0440cd4a2c',t:'Digital output',s:'ON / OFF',l:['Solenoid valve, lamp','Contactor coil']},{i:'0f126993d3',t:'Analog input',s:'0–10 V / 4–20 mA',l:['Pressure, temperature','Level, load cell']},{i:'c6b4cda514',t:'Analog output',s:'0–10 V / 4–20 mA',l:['Inverter speed','Proportional valve']}])+note('<b>Key point</b> &nbsp; Everything wired to the PLC appears in the I/O list with a name, type and terminal'),try:'ana'},
+{t:'PNP vs NPN – the Wiring Detail Everyone Must Match',s:B2,b:`<div class="two"><div class="panel"><h3>PNP – sourcing</h3>${ul(['ON → signal to +24 V','Input COM to 0 V'])}${fig('b7e3786162',230)}</div><div class="panel"><h3>NPN – sinking</h3>${ul(['ON → signal to 0 V','Input COM to +24 V'])}${fig('c50c94de69',230)}</div></div>
+<div class="two" style="margin-top:12px;font-size:16px"><div><b style="color:var(--red)">Mismatch symptom:</b> sensor LED ON but PLC input LED stays OFF</div><div><b style="color:var(--navy)">Our NX1P2-9024DT outputs are NPN:</b> load connects between +24 V and the output</div></div>`},
+{t:'Industrial Networks at a Glance',s:B2,b:`<div style="max-width:900px;margin:0 auto">${tbl([['Network','Speed','Used for'],['Modbus','Slow (100 ms+)','Meters, simple instruments'],['EtherNet/IP','10–50 ms','PC, HMI, other PLCs, plant network'],['EtherCAT','≤ 1 ms','Servo/stepper drives, fast remote I/O']])}</div><div style="margin-top:14px">${fig('16534dc454',250)}</div>`,try:'net'},
+{t:'What a PLC Program Looks Like',s:B2,b:`<div class="two"><div><ul class="bul"><li>Ladder logic looks like an electrical schematic</li><li>Every signal has a name, e.g. <code>b_StartPB</code></li><li><b>Machine runs in states and steps</b></li><li>Alarms are latched until fixed and reset</li></ul><div style="margin-top:16px">${fig('a1e15d2359',220)}</div></div>
+<div class="panel"><h3>Words you'll hear</h3>${ul(['<b>I/O list</b> – every signal','<b>Tag / variable</b> – a named signal','<b>Interlock</b> – "only if safe"','<b>Permissive</b> – "ready to start"','<b>Step</b> – where the sequence is','<b>Alarm</b> – latched fault message'])}</div></div>`,try:'io'},
+{t:'A Machine Runs in States',s:B2,b:`<div class="states">${[['IDLE (0)','Safe, waiting','#5f6485'],['STARTING (10)','Checks, horn','#C77700'],['RUNNING (20)','Auto steps','#1E9E3A'],['PAUSED (30)','Hold','#00009C'],['FAULTED (40)','Alarm latched','#D32F2F']].map(x=>`<div class="state" style="background:${x[2]}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
+<div class="two" style="margin-top:20px"><div class="panel" style="font-size:16px;line-height:1.8"><b>IDLE</b> → Start pressed &amp; all OK<br><b>STARTING</b> → horn, air on, axes enabled<br><b>RUNNING</b> → steps 100 → 900 repeat<br><b>PAUSED</b> → hold positions<br><b>FAULTED</b> → fix → reset → home<br><span style="color:var(--red);font-weight:bold">Any fault or E-Stop → FAULTED</span></div>
+<div class="panel" style="background:#fff;border:1px solid var(--line)"><h3>Design rules</h3>${ul(['Machine is in exactly one state','Transitions only on defined conditions','Shown on the HMI for operators','Any fault always wins → FAULTED','Step number shows where it waits'])}</div></div>`,try:'seq'},
+{t:'Demo 1 – From Sensor to Lamp',s:B2,demo:1,b:demo('io',['Open lab <b>01 · A See &amp; Act</b>','Put the box on the conveyor – follow ① sensor → ⑤ lamp','Watch <b>Box_Present</b> turn TRUE (like the Watch Tab)','<b>Cut the sensor cable</b> – where does the signal stop?','Lab <b>C</b>: Start / Stop latch – the motor holds itself on'],'Sensor → input → variable TRUE → output → lamp · the same signal path you design and wire · it reacts within one scan','Simulator models the NX1P2-9024DT rig · open the same link on your phone')},
+{t:'Block 2 – What This Means for You',s:B2,b:cards(3,[{i:'9a7de6422e',t:'Electrical R&amp;D',l:['Match PNP/NPN to input COM','Separate power and signal cables','Fuse each 24 V branch']},{i:'6c7028dc3a',t:'Mechanical',l:['Sensor mounting and target distance','Space for cables and connectors']},{i:'29d0406379',t:'Control',l:['Keep I/O list up to date','Leave 20–30 % spare I/O']}])},
+{k:'div',n:3,t:'Motion &amp; Field Devices'},
+{t:'Common Sensors on Our Machines',s:B3,b:tbl([['Sensor','Detects','Mechanical tip'],['Inductive proximity','Metal, no contact','Mind the sensing gap; smaller for aluminium'],['Photoelectric','Any object breaking a beam','Alignment and clean lenses'],['Reed switch','Cylinder piston position','Fix and mark position – it can slip']])+`<div style="margin-top:14px">${fig('8ecba41d03',240)}</div>`},
+{t:'Actuators: Valves, Cylinders &amp; Motors',s:B3,b:cards(4,[{i:'65b05c96fb',t:'Single-solenoid valve',s:'Spring return',l:['ON = extend','Returns on power loss']},{i:'04772aca70',t:'Double-solenoid valve',s:'Memory',l:['Keeps last position','For clamps']},{i:'2c910342ce',t:'Cylinder sensors',s:'Two reed switches',l:['Extended + retracted','PLC checks with timeout']},{i:'6c7028dc3a',t:'Motor starter',s:'Contactor + overload',l:['PLC drives coil','Feedback confirms run']}]),try:'fault'},
+{t:'Servo vs Stepper Motors',s:B3,b:`<div style="display:grid;grid-template-columns:1fr 300px;gap:24px"><div>${tbl([['Item','Servo','Stepper (our lab)'],['Feedback','Encoder, closed loop','Open loop (or step-servo)'],['Torque','Wide speed range','Strong at low speed'],['Overload','Detected as alarm','May lose steps silently'],['Cost','Higher','Lower']])}<div style="margin-top:14px">${fig('8bdcfc16e4',120)}</div></div><div>${fig('52a97e5d18',330,'Servo drive &amp; motor – general reference')}</div></div>`},
+{t:'Homing &amp; Positioning',s:B3,b:`<div class="two"><div><ul class="bul"><li><b>Homing finds the zero point after power-up</b></li><li><b>Absolute move:</b> go to a coordinate (100 mm)</li><li><b>Relative move:</b> go a distance (+10 mm)</li><li>Software + hardware limits protect the mechanics</li></ul><div style="margin-top:14px">${fig('32e411aed0',230)}</div></div>
+<div class="panel"><h3>Mechanical inputs we need</h3>${ul(['Home &amp; limit sensor positions','Total stroke and safe zones','Screw lead or gear ratio','Max speed and load','Collision zones with cylinders'])}</div></div>`,try:'motion'},
+{t:'Unit Conversion – Where Mechanical Meets Motion',s:B3,b:`<div class="two"><ul class="bul" style="margin-top:20px"><li><b>The drive counts pulses, the machine moves millimetres</b></li><li><b>Control needs the lead (mm per rev) or gear ratio</b></li><li>A wrong value means every move is the wrong length</li><li>Changing a pulley or screw = tell Control</li></ul>${fig('89b91e6938',480)}</div>`,try:'motion'},
+{t:'What Mechanical Design Means for Motion',s:B3,b:cards(4,[{i:'00fb5e91af',t:'Inertia &amp; load',l:['Heavy loads = slower moves','Motor sizing']},{i:'b7bda16802',t:'Stiffness &amp; resonance',l:['Belts and long screws vibrate','Limits speed and tuning']},{i:'9935801f8c',t:'Limits &amp; home',l:['Sensor brackets','Hard stops beyond limits']},{i:'8076a7e1d8',t:'Interference',l:['Axis vs cylinder paths','Defines interlocks']}])},
+{t:'Drive Tuning: Making Motion Smooth',s:B3,b:`${steps([['Load ratio','Drive estimates load inertia'],['Gains','Stiffen response step by step'],['Filters','Remove vibration frequencies'],['Verify','Record moves and check settling']])}<div class="two" style="margin-top:20px;align-items:center"><div class="panel"><h3>Good mechanics = easy tuning</h3><p style="font-size:17px;margin:0">Stiff couplings, aligned guides and correct sizing make tuning faster and machines quieter.</p></div>${fig('5a732c0f4e',220)}</div>`},
+{t:'Demo 2 – Stepper Axis: Jog, Home &amp; Move',s:B3,demo:1,b:demo('motion',['Bring up the chain: <b>PLC RUN → EtherCAT → MC_Power ON</b>','<b>Jog</b> slowly forward and backward – watch the encoder','Try <b>MOVE ABS</b> before homing – it is refused','<b>Home</b> – watch it find the zero point','Absolute to 100 mm twice (no motion 2nd time), then relative +10 mm twice (ends at 120 mm)'],'Direction must match the drawing · homing sets zero · absolute vs relative result · pulses vs millimetres','Simulator models the MOONS\' EtherCAT stepper axis · example values: 10,000 pulses/rev, 10 mm/rev')},
+{t:'Block 3 – What This Means for You',s:B3,b:cards(3,[{i:'9a7de6422e',t:'Electrical R&amp;D',l:['Drive power, brake, STO wiring','EtherCAT cable routing']},{i:'6c7028dc3a',t:'Mechanical',l:['Give lead/ratio, stroke, loads','Rigid mounting, sensor brackets']},{i:'29d0406379',t:'Control',l:['Axis setup, homing, limits','Tuning and motion profiles']}])},
+{k:'div',n:4,t:'Safety, Handshakes &amp; Commissioning'},
+{t:'Safety Is Not Done by the PLC Alone',s:B4,b:`<p class="lead">Seatbelts and airbags protect you even when the driver makes a mistake</p>${cards(4,[{i:'71dc187fdb',t:'Risk assessment',s:'ISO 12100',l:['Find hazards','Design them out first']},{i:'dc98cb9926',t:'Performance Level',s:'PL a – e',l:['How reliable a safety function is']},{i:'2b6d2ce008',t:'Two channels',s:'Category 3/4',l:['One fault ≠ loss of safety']},{i:'a3071849d7',t:'Certified parts',s:'Safety relay, STO',l:['Separate from normal PLC']}])}${note('<b>Key point</b> &nbsp; A standard PLC is never the only device performing a safety function')}`},
+{t:'The Safety Chain',s:B4,b:`<div style="max-width:900px;margin:0 auto">${tbl([['Device','Role'],['E-Stop / door switch','Two NC contacts – a broken wire also stops'],['Safety relay / controller','Checks both channels, needs reset'],['Safe Torque Off (STO)','Drive removes motor torque']])}</div><div style="margin-top:14px">${fig('ce44fff2ca',220)}</div>`},
+{t:'Alarms &amp; Recovery',s:B4,b:`<p class="lead">Like a smoke alarm: it keeps sounding until someone checks and resets</p>${cards(4,[{i:'9e6ec565cb',t:'Information',l:['Message only']},{i:'8970a02ed5',t:'Warning',l:['Keep running, act soon']},{i:'44935b2764',t:'Critical fault',l:['Stop, alarm latched']},{i:'35f2e767c6',t:'Recovery',l:['Fix → Reset → Home → Restart']}])}${note('<b>Key point</b> &nbsp; A machine never restarts by itself after a fault or E-Stop')}`,try:'fault'},
+{t:'Talking to Other Machines on Site',s:B4,b:tbl([['Interface','How','Example'],['I/O-cable handshake','24 V signals through a multi-core cable','Our module passing trays to the customer line'],['SMEMA','Machine Ready / Board Available','SMT / PCB lines'],['SEMI E84','Optical parallel I/O','OHT / AGV loading carriers in fabs'],['EtherNet/IP','Network data exchange','Our PLC ↔ customer line PLC']])+note('<b>Note</b> &nbsp; Electrical: connector, pin-out, voltage · Mechanical: transfer height and position · Control: signal sequence'),try:'hs'},
+{t:'Example: SEMI E84 Carrier Hand-off',s:B4,b:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;font-size:17px">
+<div class="panel" style="text-align:center"><h3 style="margin:0">Vehicle</h3>active side</div><div class="panel" style="text-align:center"><h3 style="margin:0">Equipment</h3>passive side</div></div>
+<ol class="dl" style="columns:3;column-gap:30px;margin-top:18px">${['CS_0 → VALID ON','L_REQ ON','TR_REQ ON','READY ON','BUSY – lowers carrier','Carrier seen → L_REQ OFF','BUSY OFF → COMPT ON','READY OFF','COMPT, VALID OFF'].map(x=>'<li style="font-size:17px;break-inside:avoid">'+x+'</li>').join('')}</ol>
+<p style="font-size:14px;color:var(--dim)">Signals – vehicle: CS_0, VALID, TR_REQ, BUSY, COMPT · equipment: L_REQ, U_REQ, READY, HO_AVBL, ES</p>${note('<b>Timing</b> &nbsp; Every step has a timeout – if the other side does not answer, both stop safely')}`,try:'hs'},
+{t:'How Commissioning Works – and How You Help',s:B4,b:`<div style="margin-top:10px">${steps([['Cold checks','Power OFF: wiring, terminals, earthing – Electrical'],['Hot checks','Power ON: every sensor and output tested – all'],['Motion setup','Direction, homing, limits – Mechanical + Control'],['Dry run','Slow, no parts, fault tests'],['Production','Full speed, sign-off']])}</div>${note('<b>Bring your expertise</b> &nbsp; Most site faults are physical: loose wires, slipped sensors, misalignment, no air.')}`,try:'seq'},
+{t:'Finding Faults: Follow the Signal',s:B4,b:`<div class="two"><div class="panel"><h3>Input side</h3>${ul(['Sensor LED ON?','PLC input LED ON?','Cable, terminal, PNP/NPN'])}</div><div class="panel"><h3>Output side</h3>${ul(['PLC output LED ON?','Solenoid LED, +24 V?','Air, valve, mechanics'])}</div></div><div style="margin-top:14px">${fig('8d568d5198',230)}</div>`,try:'io'},
+{t:'Demo 3 – Fault, Alarm &amp; Recovery',s:B4,demo:1,b:demo('fault',['Press <b>START CYCLE</b> – run the sequence normally','Switch on <b>Extended sensor broken</b> – sequence stops, alarm A101 appears','Press <b>RESET</b> while the fault is still there – it is refused','Repair the fault, press <b>RESET</b> – machine ready again','Try <b>Air supply off</b> – same alarm text, different cause'],'Alarm text and time stamp · machine does not restart by itself · recovery order: fix → reset · where the fault physically was','Reminder: E-Stop and safety stops are done by certified safety parts, not by this PLC logic')},
+{t:'Block 4 – What This Means for You',s:B4,b:cards(3,[{i:'9a7de6422e',t:'Electrical R&amp;D',l:['Safety circuit and STO wiring','Interface connectors &amp; pin-outs']},{i:'6c7028dc3a',t:'Mechanical',l:['Guards, transfer positions','Sensor brackets that stay put']},{i:'29d0406379',t:'Control',l:['Alarm list, recovery logic','Commissioning plan']}])},
+{t:'Key Takeaways',s:B4,b:cards(4,[{i:'5e820d1586',t:'Teamwork',l:['Control philosophy and I/O list connect all departments']},{i:'29d0406379',t:'PLC &amp; signals',l:['Sensors in, outputs out, PNP/NPN must match']},{i:'6c7028dc3a',t:'Motion',l:['Mechanical data defines how axes move']},{i:'f28c5a1ccf',t:'Safety &amp; site',l:['Certified safety parts, handshakes, commissioning']}])},
+{t:'Kahoot Quiz',s:B4,b:`<div style="text-align:center;padding-top:40px"><div class="ic" style="width:110px;height:110px;margin:0 auto"><img src="img/5e820d1586.png" style="width:60px;height:60px" alt=""></div>
+<p style="font-size:30px;font-weight:bold;color:var(--navy);margin:30px 0 10px">Open <span style="color:var(--amb)">kahoot.it</span> on your phone and enter the game PIN</p><p style="font-size:20px;color:var(--dim)">20 questions · about 15 minutes · covers all four blocks</p></div>`},
+{k:'end'}
+];
+
+/* ===== engine ===== */
+const st=document.getElementById('stage');
+S.forEach((s,i)=>{const e=document.createElement('section');e.className='slide';let h='';
+  if(s.k==='title'){e.classList.add('title');e.style.backgroundImage=`url(${TITLEBG})`;
+    h=`<div class="tt"><div class="k">INDUSTRIAL AUTOMATION ENGINEERING</div><h1>Technical Training Program for New Engineers</h1><h2>Control System – Exposure Day</h2><div class="who"><b>Muhammad Hanif Bin Shairul Amir</b><br>Control System Engineer</div></div>`}
+  else if(s.k==='div'){e.classList.add('div');h=`<div class="tab"><img src="${LOGO}" alt="Stratus Automation"></div><div class="bl"></div><div class="bk">BLOCK ${s.n}</div><div class="bt">${s.t}</div><div class="cp">${COPY}</div>`}
+  else if(s.k==='end'){e.classList.add('div');h=`<div class="tab"><img src="${LOGO}" alt="Stratus Automation"></div><div class="bl"></div><div class="bk">THANK YOU</div><div class="bt">Questions?</div><div style="position:absolute;left:90px;top:400px;font-size:22px;opacity:.9">Keep practising in the simulator: every lab has a "How to test" guide.</div><div class="cp">${COPY}</div>`}
+  else h=`<div class="sh"><div class="st">${s.t}</div><div class="ss">${s.s}</div><img src="${LOGO}" alt="Stratus Automation"></div><div class="sb">${s.b}</div>${s.try?`<button class="try" data-sim="${s.try}">▶ Try it in the simulator</button>`:''}<div class="sf">${COPY}<span class="pn">${i+1} / ${S.length}</span></div>`;
+  e.innerHTML=h;st.appendChild(e)});
+const SL=[...st.children];let cur=0;
+function title(i){const s=S[i];return s.t||(s.k==='title'?'Title':s.k==='end'?'Thank you':'')}
+function go(n){n=Math.max(0,Math.min(SL.length-1,n));SL[cur].classList.remove('on');
+  SL[cur].querySelectorAll('iframe[data-src]').forEach(f=>f.removeAttribute('src'));
+  cur=n;SL[cur].classList.add('on');SL[cur].querySelectorAll('iframe[data-src]').forEach(f=>f.src=f.dataset.src);
+  document.getElementById('pg').textContent=(cur+1)+' / '+SL.length;document.getElementById('prog').style.width=((cur+1)/SL.length*100)+'%';
+  history.replaceState(null,'','#'+(cur+1));renderNotes()}
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);st.style.transform=`scale(${k})`}
+addEventListener('resize',fit);fit();
+const ov=document.getElementById('ov');ov.innerHTML=S.map((s,i)=>`<div data-i="${i}"><small>${i+1}</small>${title(i).replace(/<[^>]+>/g,'')}</div>`).join('');
+ov.onclick=e=>{const d=e.target.closest('[data-i]');if(d){go(+d.dataset.i);ov.classList.remove('on')}};
+const sb=document.getElementById('simbox'),si=document.getElementById('simI');
+function openSim(p){si.src=SIM+'#'+p;sb.classList.add('on')}function closeSim(){sb.classList.remove('on');si.removeAttribute('src')}
+st.addEventListener('click',e=>{const b=e.target.closest('.try');if(b)openSim(b.dataset.sim)});
+document.getElementById('simX').onclick=closeSim;
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bOv').onclick=()=>ov.classList.toggle('on');
+const fs=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(sb.classList.contains('on')){if(e.key==='Escape')closeSim();return}
+  const k=e.key;if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(SL.length-1);else if(k==='o'||k==='O')ov.classList.toggle('on');else if(k==='f'||k==='F')fs();else if(k==='Escape')ov.classList.remove('on');
+  else if((k==='n'||k==='N')&&HAS_NOTES)document.getElementById('notes').classList.toggle('on');else if((k==='p'||k==='P')&&HAS_NOTES)openPresenter()});
+let tx=0;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60&&!sb.classList.contains('on'))go(cur+(d<0?1:-1))});
+/* ===== presenter notes ===== */
+const HAS_NOTES=Object.keys(NOTES).length>0;
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fmtNotes(t){if(!t)return '<p style="color:#888">No notes for this slide.</p>';
+  return esc(t).split(/\n(?=(?:KEY|SAY|BACKGROUND|Q&amp;A|NEXT|TIME|DEMO):)/).map(b=>{const m=b.match(/^(KEY|SAY|BACKGROUND|Q&amp;A|NEXT|TIME|DEMO):\s*([\s\S]*)/);
+    if(!m)return '<p>'+b.replace(/\n/g,'<br>')+'</p>';const body=m[2].trim().replace(/\n/g,'<br>').replace(/(^|<br>)(Q:)/g,'$1<b>$2</b>').replace(/(^|<br>)(A:)/g,'$1<b>$2</b>');
+    return m[1]==='KEY'?`<div class="key">${body}</div>`:`<h4>${m[1]}</h4><div>${body}</div>`}).join('')}
+let pw=null,t0=Date.now();
+function notesHTML(){const nx=cur+1<S.length?title(cur+1).replace(/<[^>]+>/g,''):'(end)';
+  return `<div class="top"><span>Slide ${cur+1} / ${S.length}</span><span id="tmr"></span></div><h3 style="color:var(--navy);margin:10px 0">${title(cur)}</h3>${fmtNotes(NOTES[cur+1]||'')}<p style="margin-top:16px;color:var(--dim);font-size:12px">Next ▶ ${nx}</p>`}
+function renderNotes(){if(!HAS_NOTES)return;document.getElementById('notes').innerHTML=notesHTML();if(pw&&!pw.closed){pw.document.getElementById('pv').innerHTML=notesHTML()}}
+function openPresenter(){pw=window.open('','yep_presenter','width=620,height=800');if(!pw)return;
+  pw.document.write(`<!DOCTYPE html><title>Presenter notes</title><style>${[...document.styleSheets[0].cssRules].map(r=>r.cssText).join('\n')} body{overflow:auto;background:#fff;padding:16px;font-size:16px;line-height:1.6} #pv h4{font-size:14px} .key{font-size:17px}</style><body><div style="display:flex;gap:8px;margin-bottom:8px"><button onclick="opener.go(opener.cur-1)">◀ Prev</button><button onclick="opener.go(opener.cur+1)">Next ▶</button><span id="clk" style="margin-left:auto;font-weight:bold;color:#00009C"></span></div><div id="pv"></div></body>`);
+  pw.document.close();renderNotes()}
+setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),t=`⏱ ${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  const a=document.getElementById('tmr');if(a)a.textContent=t;if(pw&&!pw.closed){const c=pw.document.getElementById('clk');if(c)c.textContent=t}},1000);
+window.go=go;Object.defineProperty(window,'cur',{get:()=>cur});
+go((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stratus Automation · YEP Control System Simulator</title>
+<style>
+:root{--bg:#ffffff;--panel:#ffffff;--line:#c9cde6;--cyan:#00009C;--mag:#F29D00;--grn:#1E9E3A;--amb:#C77700;--red:#D32F2F;--txt:#1a1a2e;--dim:#5f6485}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#0a1430 0%,var(--bg) 60%);color:var(--txt);font-family:"Consolas","Courier New",monospace;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,0,156,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,156,.04) 1px,transparent 1px);background-size:32px 32px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(5,7,13,.92);backdrop-filter:blur(6px);z-index:5}
+.logo{font-weight:bold;letter-spacing:3px;color:var(--cyan);text-shadow:0 0 8px var(--cyan)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--dim);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:4px;font-size:13px}
+nav a.on,nav a:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 10px rgba(0,0,156,.4)}
+main{max-width:1150px;margin:0 auto;padding:22px 16px 60px}
+.page{display:none}.page.on{display:block}
+h1{color:var(--cyan);text-shadow:0 0 12px var(--cyan);font-size:24px;margin:4px 0 6px;letter-spacing:2px}
+h2{color:var(--mag);text-shadow:0 0 8px var(--mag);font-size:15px;letter-spacing:2px;margin:0 0 12px;text-transform:uppercase}
+p.lead{color:var(--dim);margin:0 0 18px;line-height:1.5}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:linear-gradient(180deg,#ffffff,#ffffff);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:inset 0 0 20px rgba(0,0,156,.04)}
+.card.glow{border-color:rgba(0,0,156,.5);box-shadow:0 0 18px rgba(0,0,156,.15)}
+button{font-family:inherit;font-size:14px;color:var(--cyan);background:transparent;border:1px solid var(--cyan);border-radius:4px;padding:9px 14px;cursor:pointer;transition:.15s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button:hover:not(:disabled){background:rgba(0,0,156,.12);box-shadow:0 0 12px rgba(0,0,156,.5)}
+button:active:not(:disabled){background:rgba(0,0,156,.3)}
+button:disabled{color:#b3b8d4;border-color:#c9cde6;cursor:not-allowed}
+button.mag{color:var(--mag);border-color:var(--mag)}button.mag:hover:not(:disabled){background:rgba(242,157,0,.12);box-shadow:0 0 12px rgba(242,157,0,.5)}
+button.grn{color:var(--grn);border-color:var(--grn)}
+button.red{color:var(--red);border-color:var(--red)}
+button.amb{color:var(--amb);border-color:var(--amb)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.tag{font-size:12px;padding:2px 8px;border-radius:3px;border:1px solid}
+.T{color:var(--grn);border-color:var(--grn);text-shadow:0 0 6px var(--grn)}
+.F{color:var(--dim);border-color:#b3b8d4}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-weight:normal}
+.lamp{width:56px;height:56px;border-radius:50%;border:2px solid #b3b8d4;background:#eef0f8;transition:.1s;margin:auto}
+.lamp.on.g{background:var(--grn);box-shadow:0 0 25px var(--grn),0 0 60px rgba(30,158,58,.5)}
+.lamp.on.a{background:var(--amb);box-shadow:0 0 25px var(--amb),0 0 60px rgba(199,119,0,.5)}
+.lamp.on.r{background:var(--red);box-shadow:0 0 25px var(--red),0 0 60px rgba(211,47,47,.5)}
+.lamp.on.c{background:var(--cyan);box-shadow:0 0 25px var(--cyan),0 0 60px rgba(0,0,156,.5)}
+.lampbox{text-align:center;font-size:12px;color:var(--dim)}
+.lampbox div:last-child{margin-top:6px}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
+.sw small{color:var(--dim);display:block}
+.toggle{width:64px;height:30px;border-radius:15px;border:1px solid var(--dim);position:relative;cursor:pointer;background:#eef0f8;flex-shrink:0}
+.toggle:after{content:"F";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#b3b8d4;color:#ffffff;font-size:12px;text-align:center;line-height:22px;transition:.15s;font-weight:bold}
+.toggle.on{border-color:var(--grn);box-shadow:0 0 10px var(--grn)}
+.toggle.on:after{content:"T";left:37px;background:var(--grn)}
+.scan{display:flex;gap:6px;margin:6px 0}
+.scan div{flex:1;text-align:center;font-size:11px;padding:8px 4px;border:1px solid var(--line);border-radius:4px;color:var(--dim)}
+.scan div.on{color:var(--bg);background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.hint{font-size:13px;color:var(--dim);line-height:1.5;border-left:2px solid var(--mag);padding-left:10px;margin-top:10px}
+.big{font-size:30px;color:var(--cyan);text-shadow:0 0 10px var(--cyan)}
+.chain{display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center}
+.node{border:1px solid var(--line);border-radius:8px;padding:12px;min-width:150px;text-align:center}
+.node.on{border-color:var(--grn);box-shadow:0 0 14px rgba(30,158,58,.4)}
+.node b{display:block;margin-bottom:4px}.node small{color:var(--dim);display:block;margin-bottom:8px;min-height:30px}
+.wire{width:50px;height:3px;background:#c9cde6;position:relative;overflow:hidden}
+.wire.on{background:rgba(30,158,58,.3)}
+.wire.on:after{content:"";position:absolute;top:0;left:-20px;width:20px;height:3px;background:var(--grn);box-shadow:0 0 8px var(--grn);animation:flow .8s linear infinite}
+@keyframes flow{to{left:50px}}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.readout div{border:1px solid var(--line);border-radius:6px;padding:10px}
+.readout small{color:var(--dim);font-size:11px;display:block}
+.readout span{font-size:22px;color:var(--cyan);text-shadow:0 0 8px var(--cyan)}
+input[type=number]{background:#eef0f8;border:1px solid var(--line);color:var(--cyan);font-family:inherit;font-size:14px;padding:8px;border-radius:4px;width:110px}
+.log{height:150px;overflow:auto;font-size:12px;background:#f6f7fc;border:1px solid var(--line);border-radius:4px;padding:8px}
+.log div{margin-bottom:3px}.log .e{color:var(--red)}.log .ok{color:var(--grn)}.log .i{color:var(--cyan)}
+.state{display:inline-block;padding:6px 16px;border-radius:4px;font-weight:bold;letter-spacing:2px;border:1px solid}
+.st-IDLE{color:var(--cyan);border-color:var(--cyan)}.st-RUNNING{color:var(--grn);border-color:var(--grn);box-shadow:0 0 12px var(--grn)}.st-ERROR{color:var(--red);border-color:var(--red);box-shadow:0 0 12px var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+.homecards a{text-decoration:none;color:inherit}
+.homecards .card:hover{border-color:var(--cyan);box-shadow:0 0 20px rgba(0,0,156,.25)}
+.num{font-size:40px;color:var(--mag);text-shadow:0 0 10px var(--mag)}
+svg text{font-family:inherit}
+.subnav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.sub.on,.gate.on,.cm.on,.sp.on{background:rgba(0,0,156,.18);box-shadow:0 0 12px rgba(0,0,156,.5)}
+.subp{display:none}.subp.on{display:block}
+.explain{font-size:15px;line-height:1.6;background:#f6f7fc;border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:4px;padding:12px;min-height:50px}
+.explain.fix{height:7.6em;overflow:auto}
+button.held{background:rgba(255,255,255,.12)!important;box-shadow:0 0 18px currentColor!important}
+.sop{background:#f6f7fc;border:1px solid var(--amb);border-radius:6px;padding:10px 14px;margin:0 0 16px}
+.sop summary{cursor:pointer;color:var(--amb);font-weight:bold;letter-spacing:2px}
+.sop ol{margin:10px 0 4px;padding-left:22px;line-height:1.7;font-size:14px}
+.sop li b{color:var(--cyan)}
+.sigw{fill:none;stroke:#5f6485;stroke-width:3}
+.sigw.flow{stroke-dasharray:10 8;animation:dash .6s linear infinite;filter:drop-shadow(0 0 4px #1E9E3A)}
+@keyframes dash{to{stroke-dashoffset:-18}}
+footer{text-align:center;color:var(--dim);font-size:11px;padding:20px}
+/* ===== Stratus Automation theme overrides ===== */
+:root{--bg:#f3f4fa;--panel:#fff;--line:#c9cde6;--cyan:#00009C;--mag:#F29D00;--grn:#1E9E3A;--amb:#C77700;--red:#D32F2F;--txt:#1a1a2e;--dim:#5f6485}
+body{font-family:Arial,Helvetica,sans-serif;background:#f3f4fa}
+body:before{display:none}
+*{text-shadow:none!important}
+header{background:#fff;border-bottom:6px solid #00009C;box-shadow:0 3px 0 #222;position:sticky;padding:10px 20px;gap:18px}
+header:after{content:"";position:absolute;right:0;top:0;bottom:-6px;width:70px;background:#00009C;clip-path:polygon(70% 0,100% 0,100% 100%,0 100%)}
+.brand{height:46px}
+.logo{color:#00009C;letter-spacing:1px;font-size:15px;border-left:2px solid #c9cde6;padding-left:14px}
+nav{margin-right:70px}
+nav a{color:#00009C;border-color:#c9cde6;font-weight:bold;background:#fff}
+nav a.on,nav a:hover{color:#fff;background:#00009C;border-color:#00009C;box-shadow:none}
+h1{color:#00009C;letter-spacing:0;font-size:26px}
+h1:after{content:"";display:block;width:60px;height:4px;background:#F29D00;margin-top:6px}
+h2{color:#00009C;letter-spacing:1px}
+p.lead{color:#3c4063}
+.card{background:#fff;border:1px solid #d7daee;box-shadow:0 2px 8px rgba(0,0,80,.06)}
+.card.glow{border-color:#00009C;box-shadow:0 2px 10px rgba(0,0,156,.12)}
+.homecards .card:hover{border-color:#F29D00;box-shadow:0 4px 14px rgba(0,0,156,.15)}
+.num{color:#F29D00}
+button{font-family:Arial,Helvetica,sans-serif;font-weight:bold;background:#fff}
+button:hover:not(:disabled){box-shadow:0 0 0 3px rgba(0,0,156,.12)}
+button.held{background:#E8EAF6!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.2)!important}
+.sub.on,.gate.on,.cm.on,.sp.on{background:#00009C;color:#fff;box-shadow:none}
+.toggle{background:#eef0f8}
+.toggle.on{box-shadow:none;background:#e3f4e6}
+.lamp{background:#eef0f8;border-color:#b3b8d4}
+.lamp.on.g,.lamp.on.a,.lamp.on.r,.lamp.on.c{box-shadow:0 0 14px currentColor}
+.lamp.on.g{color:#1E9E3A}.lamp.on.a{color:#C77700}.lamp.on.r{color:#D32F2F}.lamp.on.c{color:#00009C}
+.scan div.on{color:#fff}
+.explain{background:#E8EAF6;border-color:#c9cde6;border-left-color:#00009C;color:#1a1a2e}
+.hint{border-left-color:#F29D00;color:#3c4063}
+.sop{background:#fff8e8;border-color:#F29D00}
+.sop summary{color:#a86400}
+.log{background:#f6f7fc}
+.readout span,.big{text-shadow:none}
+.state.st-RUNNING,.st-ERROR,.node.on,.wire.on:after{box-shadow:none}
+input[type=number]{background:#fff;color:#00009C}
+footer{background:#00009C;color:#fff;font-size:12px;line-height:1.6;margin-top:30px}
+@media (max-width:700px){header:after{display:none}nav{margin-right:0}.logo{display:none}}
+/* ===== Friendly Stratus look ===== */
+body{background:linear-gradient(160deg,#E3E7FF 0%,#F3F5FF 45%,#FFF1DC 100%) fixed}
+header{border-radius:0 0 18px 18px;border-bottom:5px solid #00009C;box-shadow:0 6px 18px rgba(0,0,156,.12)}
+header:after{border-radius:0 0 18px 0}
+nav a{border-radius:999px;border:none;background:#EEF0FF;padding:7px 14px}
+nav a.on,nav a:hover{background:#00009C;color:#fff}
+h1{font-size:28px}
+h1:after{border-radius:4px;width:70px}
+.card{border:none;border-radius:18px;box-shadow:0 6px 22px rgba(0,0,156,.08);padding:20px}
+.card.glow{border:none;box-shadow:0 6px 24px rgba(0,0,156,.14);background:linear-gradient(180deg,#fff 0%,#fbfbff 100%)}
+.homecards a:nth-child(5n+1) .card{background:#EEF1FF}
+.homecards a:nth-child(5n+2) .card{background:#FFF3DC}
+.homecards a:nth-child(5n+3) .card{background:#E6F6EA}
+.homecards a:nth-child(5n+4) .card{background:#F3E9FF}
+.homecards a:nth-child(5n+5) .card{background:#E3F5F8}
+.homecards .card{transition:.2s}.homecards .card:hover{transform:translateY(-4px)}
+button{border-radius:999px;padding:9px 18px;border-width:2px}
+button:not(:disabled):not(.on){background:#fff}
+button.grn{background:#E8F6EB!important}button.red{background:#FDECEC!important}button.amb{background:#FFF3DC!important}button.mag{background:#FFF3DC!important}
+button:disabled{background:#F1F2F7!important}
+.sub,.gate,.cm,.sp{border-radius:999px}
+.sw{border:none;background:#F5F6FF;border-radius:14px}
+.toggle{border-radius:999px}
+.explain{border:none;border-radius:14px;background:#EEF1FF;border-left:6px solid #00009C}
+.hint{background:#FFF8EA;border-left:5px solid #F29D00;border-radius:0 12px 12px 0;padding:10px 14px}
+.sop{border:none;border-radius:16px;background:#FFF3D6;box-shadow:0 4px 14px rgba(242,157,0,.15)}
+.sop summary{color:#9a5a00}
+.readout div{border:none;background:#F3F5FF;border-radius:14px}
+.node{border-radius:16px;background:#F5F6FF;border:2px solid #d9ddf3}
+.node.on{background:#E8F6EB;border-color:#1E9E3A}
+.log{border:none;border-radius:12px;background:#F5F6FF}
+table th{color:#00009C;font-weight:bold}
+td{border-bottom-color:#E4E7F6}
+.state{border-radius:999px}
+.scan div{border-radius:10px;border:none;background:#EEF1FF}
+.scan div.on{background:#00009C}
+input[type=number]{border-radius:10px;border:2px solid #d9ddf3}
+footer{border-radius:18px 18px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <img class="brand" src="data:image/png;base64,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" alt="Stratus Automation"><div class="logo">YEP · Control System Simulator</div>
+  <nav>
+    <a href="#home">HOME</a>
+    <a href="#io">01 I/O &amp; LOGIC</a>
+    <a href="#motion">02 MOTION</a>
+    <a href="#fault">03 FAULT</a><a href="#tmr">04 TIMERS</a><a href="#ana">05 ANALOG</a><a href="#seq">06 SEQUENCE</a><a href="#net">07 NETWORK</a><a href="#hs">08 HANDSHAKE</a>
+  </nav>
+</header>
+<main>
+
+<!-- ============ HOME ============ -->
+<section class="page" id="p-home">
+  <h1>CONTROL SYSTEM SIMULATOR</h1>
+  <p class="lead">Try it yourself: a virtual PLC, drive and motor. Nothing here is connected to real hardware, so you cannot break anything. Pick a lab.</p>
+  <div class="grid homecards">
+    <a href="#io"><div class="card"><div class="num">01</div><h2>I/O &amp; Logic</h2><p class="lead">Switch sensors TRUE / FALSE and watch the PLC read inputs, run a ladder rung and switch outputs, scan after scan.</p></div></a>
+    <a href="#motion"><div class="card"><div class="num">02</div><h2>Motion</h2><p class="lead">Connect PLC → Drive → Motor, then jog, home and run absolute and relative moves. Watch the encoder count.</p></div></a>
+    <a href="#fault"><div class="card"><div class="num">03</div><h2>Fault &amp; Recovery</h2><p class="lead">Run a cylinder cycle, break a sensor, see the alarm, fix the fault and reset the machine.</p></div></a>
+    <a href="#tmr"><div class="card"><div class="num">04</div><h2>Timers &amp; Counters</h2><p class="lead">Detect a jam with a timer, and count boxes into a carton.</p></div></a>
+    <a href="#ana"><div class="card"><div class="num">05</div><h2>Analog Signals</h2><p class="lead">A 4–20 mA level sensor, scaling and pump control on a water tank. Cut the wire!</p></div></a>
+    <a href="#seq"><div class="card"><div class="num">06</div><h2>Machine Sequence</h2><p class="lead">A drilling station step by step: AUTO or STEP mode.</p></div></a>
+    <a href="#net"><div class="card"><div class="num">07</div><h2>EtherCAT Network</h2><p class="lead">The data "train" visiting every device. Cut a cable and see what is lost.</p></div></a>
+    <a href="#hs"><div class="card"><div class="num">08</div><h2>Machine Handshake</h2><p class="lead">Two machines passing a part like a relay race, with a live timing diagram.</p></div></a>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Simulated hardware</h2>    <p class="lead" style="margin:0">PLC: Omron NX1P2-9024DT style (EtherCAT master) · Drive: EtherCAT stepper drive · Motor: stepper with encoder.<br>Example values (placeholders): 10,000 pulses/rev, 10 mm per rev, travel 0–200 mm (adjustable on the Motion page).<br><span style="color:var(--amb)">⚠ Safety note: a standard PLC never performs a safety function. Real machines use safety relays / safety controllers and STO.</span></p>
+  </div>
+</section>
+
+<!-- ============ I/O ============ -->
+<section class="page" id="p-io">
+  <h1>01 // I/O &amp; LOGIC</h1>
+  <p class="lead">A PLC works like a person: it <b style="color:var(--cyan)">SEES</b> with inputs (sensors, buttons), <b style="color:var(--mag)">THINKS</b> with its program, and <b style="color:var(--grn)">ACTS</b> with outputs (lamps, motors). Go through steps A → D.</p>
+  <div class="subnav">
+    <button class="sub on" data-s="a">A · SEE &amp; ACT</button>
+    <button class="sub" data-s="b">B · AND / OR / NOT</button>
+    <button class="sub" data-s="c">C · START / STOP MEMORY</button>
+    <button class="sub" data-s="d">D · SCAN CYCLE</button>
+  </div>
+
+  <!-- A -->
+  <div class="subp on" id="s-a">
+    <div class="card glow">
+      <h2>A · Follow the signal</h2>
+      <p class="lead" style="margin-bottom:8px">Rule in the PLC: <b style="color:var(--mag)">IF a box is on the conveyor THEN turn the lamp ON.</b> Put a box in front of the sensor and watch the signal travel.</p>
+      <svg viewBox="0 0 900 270" width="100%">
+        <!-- conveyor -->
+        <rect x="10" y="150" width="220" height="16" rx="8" fill="#eef0f8" stroke="#5f6485"/>
+        <g id="boxA" style="cursor:pointer"><rect x="40" y="105" width="50" height="45" fill="#eef0f8" stroke="#C77700" stroke-width="2"/><text x="65" y="133" fill="#C77700" font-size="12" text-anchor="middle">BOX</text></g>
+        <rect x="160" y="60" width="26" height="30" rx="3" fill="#eef0f8" stroke="#00009C"/>
+        <line id="beamA" x1="173" y1="90" x2="173" y2="150" stroke="#D32F2F" stroke-width="2" stroke-dasharray="4 4"/>
+        <!-- wire1 -->
+        <path id="w1A" class="sigw" d="M186 75 H310"/>
+        <!-- PLC -->
+        <rect x="310" y="35" width="330" height="150" rx="8" fill="#ffffff" stroke="#00009C"/>
+        <text x="475" y="58" fill="#00009C" font-size="13" text-anchor="middle">PLC</text>
+        <circle id="inLed" cx="345" cy="75" r="11" fill="#eef0f8" stroke="#5f6485"/>
+        <text x="345" y="105" fill="#5f6485" font-size="11" text-anchor="middle">IN 0</text>
+        <path id="w2A" class="sigw" d="M358 75 H395"/>
+        <rect id="progA" x="395" y="62" width="160" height="78" rx="6" fill="#eef0f8" stroke="#5f6485"/>
+        <text x="475" y="85" fill="#1a1a2e" font-size="12" text-anchor="middle">PROGRAM</text>
+        <text x="475" y="105" fill="#F29D00" font-size="11" text-anchor="middle">IF Box_Present = TRUE</text>
+        <text x="475" y="122" fill="#F29D00" font-size="11" text-anchor="middle">THEN Lamp = ON</text>
+        <path id="w3A" class="sigw" d="M555 75 H592"/>
+        <circle id="outLed" cx="605" cy="75" r="11" fill="#eef0f8" stroke="#5f6485"/>
+        <text x="605" y="105" fill="#5f6485" font-size="11" text-anchor="middle">OUT 0</text>
+        <!-- wire4 -->
+        <path id="w4A" class="sigw" d="M640 75 H760"/>
+        <circle id="lampA" cx="790" cy="75" r="30" fill="#eef0f8" stroke="#5f6485" stroke-width="2"/>
+        <text x="790" y="125" fill="#5f6485" font-size="11" text-anchor="middle">LAMP</text>
+        <!-- step labels -->
+        <g font-size="12" text-anchor="middle">
+          <text id="l1" x="120" y="215">① SENSOR sees box</text>
+          <text id="l2" x="345" y="215">② INPUT gets 24 V</text>
+          <text id="l3" x="475" y="245">③ PROGRAM decides</text>
+          <text id="l4" x="605" y="215">④ OUTPUT switches</text>
+          <text id="l5" x="790" y="215">⑤ LAMP turns ON</text>
+        </g>
+        <text id="xw" x="250" y="65" fill="#D32F2F" font-size="20" visibility="hidden">✂</text>
+      </svg>
+      <div class="row"><button class="grn" id="aBox">PUT BOX ON CONVEYOR</button>
+        <span style="font-size:13px;color:var(--dim);margin-left:10px">Variable in the PLC:</span> <span>Box_Present =</span> <span class="tag F" id="aVar">FALSE</span></div>
+      <div class="explain fix" id="aTxt"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Troubleshoot it: break something</h2>
+      <div class="sw"><div>Cut the sensor cable<small>Sensor sees the box, but the PLC never gets the signal</small></div><div class="toggle" id="aCut"></div></div>
+      <div class="sw"><div>Lamp bulb blown<small>PLC switches the output, but nothing lights</small></div><div class="toggle" id="aBlown"></div></div>
+      <div class="hint">Engineers find faults by <b>following the signal</b>: does the sensor see it? Does the input LED come on? Is the output LED on? Where the light stops is where the problem is.</div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="subp" id="s-b">
+    <div class="card glow">
+      <h2>B · Combining signals</h2>
+      <div class="row"><button class="gate on" data-g="AND">AND</button><button class="gate" data-g="OR">OR</button><button class="gate" data-g="NOT">NOT</button></div>
+      <p class="explain fix" id="bEx"></p>
+      <div class="grid">
+        <div>
+          <div class="sw"><div id="bLa">A</div><div class="toggle" id="bA"></div></div>
+          <div class="sw" id="bBrow"><div id="bLb">B</div><div class="toggle" id="bB"></div></div>
+          <div class="lampbox" style="margin-top:14px"><div class="lamp g" id="bOut" style="width:80px;height:80px"></div><div id="bLo">OUTPUT</div></div>
+        </div>
+        <div>
+          <div style="font-size:13px;color:var(--dim);margin-bottom:6px">Truth table (your row is lit)</div>
+          <table id="bTT"></table>
+          <div style="font-size:13px;color:var(--dim);margin:14px 0 6px">The same rule as a ladder rung</div>
+          <svg id="bLad" viewBox="0 0 420 150" width="100%"></svg>
+        </div>
+      </div>
+      <div class="hint">Ladder logic reads like an electrical circuit: power flows from the left rail to the coil on the right. <b>AND</b> = contacts in a row (all must close). <b>OR</b> = contacts side by side (any one is enough). <b>NOT</b> = a contact with a slash (closed when the input is FALSE).</div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="subp" id="s-c">
+    <div class="card glow">
+      <h2>C · Start once, keep running</h2>
+      <div class="row"><button class="cm on" data-m="0">① DOORBELL (no memory)</button><button class="cm" data-m="1">② LATCH (with memory)</button></div>
+      <p class="explain fix" id="cEx"></p>
+      <div class="grid">
+        <div style="text-align:center">
+          <svg viewBox="0 0 200 200" width="180"><circle cx="100" cy="100" r="80" fill="#eef0f8" stroke="#5f6485" stroke-width="2" id="cRing"/>
+            <g id="fan"><path d="M100 100 L100 30 A30 30 0 0 1 130 60Z M100 100 L160 135 A30 30 0 0 1 120 150Z M100 100 L40 135 A30 30 0 0 1 50 95Z" fill="#F29D00" opacity=".8"/></g>
+            <circle cx="100" cy="100" r="10" fill="#1a1a2e"/></svg>
+          <div id="cMot" style="font-size:18px;color:var(--dim)">MOTOR OFF</div>
+          <div class="row" style="justify-content:center;margin-top:10px"><button class="grn" id="cStart" style="padding:16px 24px">START</button><button class="red" id="cStop" style="padding:16px 24px">STOP</button></div>
+          <div style="font-size:12px;color:var(--dim)">Buttons are momentary: ON only while held</div>
+        </div>
+        <div>
+          <div style="font-size:13px;color:var(--dim);margin-bottom:6px">Ladder rung (green = power flows)</div>
+          <svg id="cLad" viewBox="0 0 440 180" width="100%"></svg>
+          <div class="hint">The trick: the motor's own output is used as a contact next to START. Once the motor is on, it <b>holds itself on</b>, even after you let go of START. Pressing STOP breaks the path and the memory is lost. This is called a <b>seal-in</b> or <b>latch</b>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D -->
+  <div class="subp" id="s-d">
+    <div class="card glow">
+      <h2>D · The PLC reads, thinks, acts, again and again</h2>
+      <p class="explain">A PLC does not watch inputs all the time. It repeats a loop: <b>① take a photo of all inputs</b> → <b>② run the program</b> → <b>③ update all outputs</b>. A real PLC loops in about <b>1–10 ms</b> (hundreds of times per second). Slow it down to see what happens.</p>
+      <div class="row"><button class="sp" data-v="6">REAL SPEED</button><button class="sp on" data-v="900">SLOW (0.9 s / step)</button><button class="sp" data-v="2000">VERY SLOW (2 s / step)</button></div>
+      <div class="grid">
+        <div style="text-align:center">
+          <svg viewBox="0 0 260 260" width="240">
+            <g id="dSeg"></g>
+            <text x="130" y="125" fill="#00009C" font-size="13" text-anchor="middle">SCAN</text>
+            <text id="dCnt" x="130" y="148" fill="#00009C" font-size="20" text-anchor="middle">0</text>
+          </svg>
+        </div>
+        <div>
+          <div class="row"><button class="grn" id="dBtn" style="padding:18px 30px">TAP / HOLD BUTTON</button></div>
+          <table>
+            <tr><th></th><th>Value</th></tr>
+            <tr><td>Real button (field)</td><td><span class="tag F" id="dReal">FALSE</span></td></tr>
+            <tr><td>What the PLC saw at its last photo</td><td><span class="tag F" id="dImg">FALSE</span></td></tr>
+            <tr><td>Lamp output</td><td><span class="tag F" id="dOut">FALSE</span></td></tr>
+            <tr><td>Your taps</td><td id="dTaps" style="color:var(--cyan)">0</td></tr>
+            <tr><td>Taps the PLC noticed</td><td id="dSeen" style="color:var(--mag)">0</td></tr>
+          </table>
+          <div class="lampbox" style="margin-top:12px"><div class="lamp c" id="dLamp"></div><div>LAMP</div></div>
+        </div>
+      </div>
+      <div class="hint"><b>Challenge:</b> in SLOW mode, tap the button very quickly. The PLC can miss it because the tap started and ended between two photos. At real speed a human can never beat it, but a very fast sensor pulse can. That is why fast signals use special high-speed inputs.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MOTION ============ -->
+<section class="page" id="p-motion">
+  <h1>02 // MOTION</h1>
+  <p class="lead">A motor needs a chain: the <b>PLC</b> sends commands over <b>EtherCAT</b> to the <b>drive</b>, the drive powers the <b>motor</b>, the <b>encoder</b> reports position back. Bring the chain up step by step.</p>
+  <div class="card glow">
+    <h2>Step 1 · Bring up the chain</h2>
+    <div class="chain">
+      <div class="node" id="nPLC"><b>PLC</b><small id="sPLC">Mode: PROGRAM</small><button id="bPLC">SET RUN MODE</button></div>
+      <div class="wire" id="w1"></div>
+      <div class="node" id="nDRV"><b>DRIVE</b><small id="sDRV">EtherCAT: INIT</small><button id="bDRV" disabled>LINK ETHERCAT</button></div>
+      <div class="wire" id="w2"></div>
+      <div class="node" id="nMOT"><b>MOTOR</b><small id="sMOT">Power: OFF</small><button id="bMOT" disabled>MC_Power ON</button></div>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <h2>Motor &amp; encoder</h2>
+      <div class="readout">
+        <div><small>ENCODER (pulses)</small><span id="rEnc">0</span></div>
+        <div><small>POSITION (mm)</small><span id="rPos">---</span></div>
+        <div><small>VELOCITY (mm/s)</small><span id="rVel">0.0</span></div><div><small>ACCEL (mm/s²)</small><span id="rAcc">0</span></div>
+        <div><small>HOMED</small><span id="rHome">NO</span></div>
+      </div>
+      <svg viewBox="0 0 520 230" width="100%" style="margin-top:12px">
+        <defs><filter id="gl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <!-- motor body -->
+        <rect x="20" y="40" width="120" height="120" rx="8" fill="#eef0f8" stroke="#00009C" filter="url(#gl)"/>
+        <text x="80" y="180" fill="#5f6485" font-size="11" text-anchor="middle">STEPPER + ENCODER</text>
+        <g id="rotor" transform="rotate(0 80 100)">
+          <circle cx="80" cy="100" r="42" fill="none" stroke="#F29D00" stroke-width="2" filter="url(#gl)"/>
+          <line x1="80" y1="100" x2="80" y2="60" stroke="#F29D00" stroke-width="4" filter="url(#gl)"/>
+          <circle cx="80" cy="100" r="6" fill="#F29D00"/>
+          <g stroke="#F29D00" stroke-width="2" opacity=".6"><line x1="80" y1="140" x2="80" y2="132"/><line x1="40" y1="100" x2="48" y2="100"/><line x1="120" y1="100" x2="112" y2="100"/></g>
+        </g>
+        <!-- screw axis -->
+        <rect x="140" y="95" width="360" height="10" fill="url(#thr)" stroke="#c9cde6"/>
+        <pattern id="thr" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#eef0f8"/><line x1="0" y1="10" x2="10" y2="0" stroke="#b3b8d4" stroke-width="2"/></pattern>
+        <rect id="home" x="152" y="130" width="8" height="18" fill="#C77700"/><text x="156" y="162" fill="#C77700" font-size="10" text-anchor="middle">HOME</text>
+        <rect x="488" y="130" width="8" height="18" fill="#D32F2F"/><text x="492" y="162" fill="#D32F2F" font-size="10" text-anchor="middle">LIMIT</text>
+        <g id="carriage"><rect x="-22" y="72" width="44" height="56" rx="4" fill="#eef0f8" stroke="#1E9E3A" filter="url(#gl)"/><text x="0" y="104" fill="#1E9E3A" font-size="10" text-anchor="middle">LOAD</text></g>
+        <g font-size="10" fill="#5f6485"><text x="156" y="215" text-anchor="middle">0 mm</text><text id="axMid" x="324" y="215" text-anchor="middle">100</text><text id="axMax" x="492" y="215" text-anchor="middle">200 mm</text></g>
+      </svg>
+      <h2 style="margin-top:12px">Motion profile chart (live)</h2>
+      <canvas id="mChart" width="640" height="300" style="width:100%;border:1px solid var(--line);border-radius:8px"></canvas>
+      <div class="row" style="font-size:12px;gap:16px"><span style="color:var(--cyan);font-weight:bold">━ Velocity (mm/s) · left axis</span><span style="color:var(--mag);font-weight:bold">━ Acceleration (mm/s²) · right axis</span></div>
+      <div class="readout"><div><small>MOVE TIME (last move)</small><span id="rMt">–</span> s</div><div><small>PEAK ACCEL (mm/s²)</small><span id="rPk">0</span></div></div>
+
+    </div>
+    <div class="card">
+      <h2>Step 2 · Move it</h2>
+      <div style="font-size:13px;color:var(--dim)">JOG (hold the button)</div>
+      <div class="row"><button class="mg mag" id="jN">◀ JOG −</button><button class="mg mag" id="jP">JOG + ▶</button>
+        <label style="font-size:13px;color:var(--dim)">Speed <input type="number" id="jogV" value="20" min="1" max="100"> mm/s</label></div>
+      <div style="font-size:13px;color:var(--dim);margin-top:12px">HOME (MC_Home)</div>
+      <div class="row"><button class="mg amb" id="bHome">⌂ HOME</button></div>
+      <div style="font-size:13px;color:var(--dim);margin-top:12px">ABSOLUTE (MC_MoveAbsolute): go <b>to</b> a position</div>
+      <div class="row"><input type="number" id="absT" value="150"> mm <button class="mg" id="bAbs">MOVE ABS</button></div>
+      <div style="font-size:13px;color:var(--dim);margin-top:12px">RELATIVE (MC_MoveRelative): move <b>by</b> a distance</div>
+      <div class="row"><input type="number" id="relD" value="25"> mm <button class="mg" id="bRel">MOVE REL</button></div>
+      <div class="row" style="margin-top:12px"><label style="font-size:13px;color:var(--dim)">Move speed <input type="number" id="movV" value="40" min="1" max="1000"> mm/s</label></div>
+      <div class="row"><label style="font-size:13px;color:var(--dim)">Axis travel (stroke) <input type="number" id="mMax" value="200" min="20" max="5000" step="10"> mm</label><span style="font-size:12px;color:var(--dim)">Soft limits = 0 to this value</span></div>
+      <div class="row"><button class="mg red" id="bStop">■ STOP</button><button class="amb" id="bReset">RESET ERROR</button></div>
+      <h2 style="margin-top:12px">Event log</h2>
+      <div class="log" id="mlog"></div>
+      <div class="hint">Try it: press MOVE REL twice: it moves 25 mm each time. Press MOVE ABS twice: the second press does nothing, because it is already <b>at</b> 150 mm.<br>Absolute moves need homing first: the PLC must know where zero is.<br>1 rev = 10,000 pulses = 10 mm (example values).</div>
+    </div>
+  </div>
+
+  <div class="card glow" style="margin-top:16px">
+    <h2>Step 3 · Motion profile: acceleration, deceleration &amp; jerk</h2>
+    <div class="grid">
+      <div>
+        <div class="row"><label style="font-size:13px;color:var(--dim)">Acceleration <input type="number" id="mAcc" value="100" min="5" max="2000"> mm/s²</label></div>
+        <div class="row"><label style="font-size:13px;color:var(--dim)">Deceleration <input type="number" id="mDec" value="100" min="5" max="2000"> mm/s²</label></div>
+        <div class="row"><label style="font-size:13px;color:var(--dim)">Jerk <input type="number" id="mJerk" value="600" min="10" max="50000"> mm/s³</label></div>
+        <div class="row"><label style="font-size:14px"><input type="checkbox" id="mS" checked> S-curve (limit the jerk)</label></div>
+        <div class="row"><button class="mp" data-p="30,30,150">GENTLE</button><button class="mp" data-p="100,100,600">NORMAL</button><button class="mp" data-p="600,600,20000">AGGRESSIVE</button><button class="mp" data-p="60,300,1500">SOFT START, HARD STOP</button></div>
+        <div class="hint"><b>Acceleration</b>: how fast the speed goes up (like pressing the car pedal).<br><b>Deceleration</b>: how fast it slows down to stop on target (the brake).<br><b>Jerk</b>: how fast the acceleration itself changes. Low jerk = smooth "S-curve" start and stop, like a lift that does not jolt; high jerk / trapezoid = sudden kick that shakes the machine and the part.<br>Higher values = shorter cycle time, but more vibration, more motor current and more wear. Mechanical stiffness and load decide how far we can push it.</div>
+      </div>
+      <div>
+        <div class="hint" style="margin-top:0">The live <b>velocity / acceleration</b> chart is in the <b>Motor &amp; encoder</b> panel above, next to the move buttons. Change a setting here, then press a move button and watch it.</div>
+        <h2 style="margin-top:14px">Time calculator (auto)</h2>
+        <div class="row"><label style="font-size:13px;color:var(--dim)">Distance <input type="number" id="cD" value="100" min="1"> mm</label>
+          <span style="font-size:12px;color:var(--dim)">Speed, accel, decel and jerk are taken from the fields above</span></div>
+        <div class="readout">
+          <div><small>TIME TO REACH SPEED</small><span id="cTa">–</span> s</div>
+          <div><small>TIME TO STOP</small><span id="cTd">–</span> s</div>
+          <div><small>TOTAL MOVE TIME</small><span id="cTt">–</span> s</div>
+          <div><small>TOP SPEED REACHED</small><span id="cVp">–</span> mm/s</div>
+        </div>
+        <div class="explain" id="cTxt" style="font-size:13px;margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAULT ============ -->
+<section class="page" id="p-fault">
+  <h1>03 // FAULT &amp; RECOVERY</h1>
+  <p class="lead">A pneumatic cylinder must reach its sensor within <b>2 s</b>. If it does not, the PLC raises a <b>timeout alarm</b>, stops the sequence and waits for someone to fix it and press <b>RESET</b>.</p>
+  <div class="grid">
+    <div class="card glow">
+      <h2>Machine</h2>
+      <div class="row">State: <span class="state st-IDLE" id="mState">IDLE</span></div>
+      <svg viewBox="0 0 520 170" width="100%">
+        <rect x="20" y="60" width="220" height="50" rx="4" fill="#eef0f8" stroke="#00009C"/>
+        <text x="130" y="135" fill="#5f6485" font-size="11" text-anchor="middle">CYLINDER</text>
+        <rect id="piston" x="30" y="70" width="40" height="30" fill="#00009C" opacity=".7"/>
+        <rect id="rod" x="70" y="80" width="170" height="10" fill="#F29D00"/>
+        <circle id="sRet" cx="50" cy="45" r="9" fill="#eef0f8" stroke="#C77700"/><text x="50" y="28" fill="#5f6485" font-size="10" text-anchor="middle">RETRACTED</text>
+        <circle id="sExt" cx="220" cy="45" r="9" fill="#eef0f8" stroke="#C77700"/><text x="220" y="28" fill="#5f6485" font-size="10" text-anchor="middle">EXTENDED</text>
+        <text id="tmr" x="400" y="90" fill="#00009C" font-size="26" text-anchor="middle">0.0 s</text>
+        <text x="400" y="115" fill="#5f6485" font-size="11" text-anchor="middle">timeout 2.0 s</text>
+      </svg>
+      <div class="row"><button class="grn" id="fStart">▶ START CYCLE</button><button class="red" id="fStop">■ STOP</button><button class="amb" id="fReset">↺ RESET</button></div>
+      <div class="row" style="justify-content:space-around;margin-top:10px">
+        <div class="lampbox"><div class="lamp g" id="tG"></div><div>RUN</div></div>
+        <div class="lampbox"><div class="lamp a" id="tA"></div><div>IDLE</div></div>
+        <div class="lampbox"><div class="lamp r" id="tR"></div><div>ALARM</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Inject a fault</h2>
+      <div class="sw"><div>Extended sensor broken<small>Sensor never turns TRUE</small></div><div class="toggle" id="fx1"></div></div>
+      <div class="sw"><div>Air supply off<small>Cylinder cannot move</small></div><div class="toggle" id="fx2"></div></div>
+      <div class="sw"><div>Valve output wire cut<small>PLC output ON, valve never gets 24 V</small></div><div class="toggle" id="fx3"></div></div>
+      <h2 style="margin-top:14px">Active alarms</h2>
+      <table id="alarms"><tr><th>Time</th><th>Code</th><th>Message</th></tr></table>
+      <h2 style="margin-top:14px">Alarm history</h2>
+      <div class="log" id="flog"></div>
+      <div class="hint">Try it: start the cycle and let it run. Then switch on a fault. The alarm text tells you <b>which step</b> failed, not <b>why</b>; follow the signal (output → valve → air → cylinder → sensor → input) to find the cause.<br>RESET only works once the fault is fixed and the cylinder is back home.</div>
+    </div>
+  </div>
+</section>
+<!-- ============ TIMERS ============ -->
+<section class="page" id="p-tmr">
+  <h1>04 // TIMERS &amp; COUNTERS</h1>
+  <p class="lead"><b>Timers</b> let the PLC wait. <b>Counters</b> let it count. You'll find both in almost every machine.</p>
+  <div class="grid">
+    <div class="card glow">
+      <h2>On-delay timer (TON): jam detection</h2>
+      <p class="explain">A box passing the sensor normally takes under a second. If the sensor stays blocked <b>longer than the preset time</b>, the box must be stuck, so the PLC raises a <b style="color:var(--red)">JAM</b> alarm.</p>
+      <div class="row"><button class="mag" id="tHold" style="padding:16px 22px">BLOCK SENSOR (hold)</button>
+        <label style="font-size:13px;color:var(--dim)">Preset (PT) <input type="number" id="tPT" value="3" min="1" max="10" step="0.5"> s</label></div>
+      <div style="height:26px;border:1px solid var(--line);border-radius:4px;margin:12px 0;overflow:hidden"><div id="tBar" style="height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--mag));box-shadow:0 0 12px var(--mag)"></div></div>
+      <div class="row" style="font-size:14px">Elapsed (ET): <span id="tET" style="color:var(--cyan)">0.0</span> s / Preset (PT): <span id="tPTs" style="color:var(--cyan)">3.0</span> s</div>
+      <div class="row" style="justify-content:space-around">
+        <div class="lampbox"><div class="lamp c" id="tLin"></div><div>Sensor blocked (IN)</div></div>
+        <div class="lampbox"><div class="lamp r" id="tLq"></div><div>JAM alarm (Q)</div></div>
+      </div>
+      <div class="hint">Let go before the bar is full and the timer <b>resets to 0</b>. That's why a normal quick pass never gives an alarm. Timers are everywhere: "wait 2 s for the glue to dry", "alarm if the cylinder doesn't arrive in 5 s".</div>
+    </div>
+    <div class="card glow">
+      <h2>Counter (CTU): pack a carton</h2>
+      <p class="explain">Every box passing the sensor adds <b>+1</b>. When the count reaches the preset, the carton is <b>full</b> and the conveyor stops.</p>
+      <svg viewBox="0 0 600 150" width="100%">
+        <rect x="0" y="95" width="600" height="14" rx="7" fill="#eef0f8" stroke="#5f6485"/>
+        <rect x="290" y="20" width="22" height="26" rx="3" fill="#eef0f8" stroke="#00009C"/>
+        <line id="kBeam" x1="301" y1="46" x2="301" y2="95" stroke="#D32F2F" stroke-width="2" stroke-dasharray="4 4"/>
+        <g id="kBoxes"></g>
+        <rect x="520" y="40" width="70" height="55" fill="none" stroke="#F29D00" stroke-dasharray="5 4"/><text x="555" y="35" fill="#F29D00" font-size="11" text-anchor="middle">CARTON</text>
+      </svg>
+      <div class="readout"><div><small>COUNT (CV)</small><span id="kCV">0</span></div><div><small>PRESET (PV)</small><span id="kPVs">6</span></div></div>
+      <div class="row"><button class="cyan" id="kOne">+ SEND 1 BOX</button><button class="grn" id="kRun">AUTO FEED ON</button><button class="amb" id="kRst">RESET (new carton)</button>
+        <label style="font-size:13px;color:var(--dim)">PV <input type="number" id="kPV" value="6" min="1" max="20"></label></div>
+      <div class="lampbox" style="margin-top:8px"><div class="lamp g" id="kFull"></div><div>CARTON FULL</div></div>
+      <div class="hint">The counter counts the moment the sensor turns <b>ON</b> (the "rising edge"). A box sitting in front of the sensor still counts only once.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANALOG ============ -->
+<section class="page" id="p-ana">
+  <h1>05 // ANALOG SIGNALS</h1>
+  <p class="lead"><b>Digital</b> = only ON or OFF (a light switch). <b>Analog</b> = any value in a range (a dimmer). A tank level sensor sends <b>4–20 mA</b>: 4 mA = empty, 20 mA = full. The PLC converts that to a number and controls a pump.</p>
+  <div class="grid">
+    <div class="card glow">
+      <h2>Water tank</h2>
+      <svg viewBox="0 0 360 300" width="100%">
+        <path d="M20 30 H140 V45" fill="none" stroke="#00009C" stroke-width="6"/>
+        <circle id="pump" cx="40" cy="30" r="16" fill="#eef0f8" stroke="#00009C" stroke-width="2"/><text x="40" y="35" fill="#00009C" font-size="11" text-anchor="middle">P</text>
+        <rect id="flowIn" x="136" y="45" width="8" height="0" fill="#00a8ff"/>
+        <rect x="90" y="45" width="160" height="220" fill="#ffffff" stroke="#5f6485" stroke-width="2"/>
+        <rect id="water" x="92" y="263" width="156" height="0" fill="url(#wg)"/>
+        <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00009C" stop-opacity=".8"/><stop offset="1" stop-color="#0040ff" stop-opacity=".8"/></linearGradient></defs>
+        <line id="spHi" x1="90" x2="250" stroke="#F29D00" stroke-dasharray="6 4"/><text id="spHiT" x="255" fill="#F29D00" font-size="11">HIGH</text>
+        <line id="spLo" x1="90" x2="250" stroke="#C77700" stroke-dasharray="6 4"/><text id="spLoT" x="255" fill="#C77700" font-size="11">LOW</text>
+        <rect x="70" y="60" width="12" height="200" fill="#eef0f8" stroke="#1E9E3A"/><text x="76" y="285" fill="#1E9E3A" font-size="10" text-anchor="middle">LEVEL</text><text x="76" y="297" fill="#1E9E3A" font-size="10" text-anchor="middle">SENSOR</text>
+        <path d="M250 255 H330 V290" fill="none" stroke="#5f6485" stroke-width="6"/><text x="300" y="245" fill="#5f6485" font-size="10" text-anchor="middle">DRAIN</text>
+        <text id="cutX" x="60" y="160" fill="#D32F2F" font-size="22" visibility="hidden">✂</text>
+      </svg>
+      <div class="row"><label style="font-size:13px;color:var(--dim);flex:1">Water used (drain) <input type="range" id="aDrain" min="0" max="100" value="0" style="width:100%"></label></div>
+      <div class="row"><button class="grn" id="aMan">RUN PUMP (hold)</button><span style="font-size:12px;color:var(--dim)">Manual: only works when PLC auto control is OFF</span></div><div class="sw"><div>PLC automatic pump control<small>ON = the PLC uses the LOW / HIGH setpoints</small></div><div class="toggle" id="aAuto"></div></div><div class="sw"><div>Cut the sensor wire<small>Signal drops to 0 mA</small></div><div class="toggle" id="aCutW"></div></div>
+    </div>
+    <div class="card">
+      <h2>What the PLC sees</h2>
+      <div class="readout">
+        <div><small>SENSOR SIGNAL</small><span id="aMA">4.00</span> mA</div>
+        <div><small>RAW VALUE (0–10000)</small><span id="aRaw">0</span></div>
+        <div><small>LEVEL (scaled)</small><span id="aLvl">0.0</span> %</div>
+        <div><small>PUMP</small><span id="aPump">OFF</span></div>
+      </div>
+      <p class="explain fix" style="font-size:13px" id="aMsg"></p>
+      <div class="row"><label style="font-size:13px;color:var(--dim)">Pump ON below <input type="number" id="aLo" value="30" min="5" max="90"> %</label>
+        <label style="font-size:13px;color:var(--dim)">Pump OFF above <input type="number" id="aHi" value="80" min="10" max="95"> %</label></div>
+      <h2 style="margin-top:12px">Trend (last 60 s)</h2>
+      <canvas id="aTrend" width="600" height="180" style="width:100%;background:#f6f7fc;border:1px solid var(--line);border-radius:4px"></canvas>
+      <div class="hint">Why <b>4</b> mA and not 0 mA for empty? So the PLC can tell <b>"empty"</b> (4 mA) from <b>"broken wire"</b> (0 mA). Cut the wire and see: the PLC raises a fault and stops the pump. That is the safe choice.<br>Why two setpoints? With only one, the pump would flick ON/OFF many times a second at the line. The gap between them (hysteresis) stops this.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SEQUENCE ============ -->
+<section class="page" id="p-seq">
+  <h1>06 // MACHINE SEQUENCE</h1>
+  <p class="lead">A machine does its job in <b>steps</b>, like a recipe. The PLC only moves to the next step when a <b>sensor confirms</b> the current one is finished. Engineers call this a <b>state machine</b>. Example: a drilling station.</p>
+  <div class="card glow">
+    <div id="qStates" class="chain" style="gap:6px"></div>
+    <p class="explain fix" id="qMsg" style="margin-top:14px"></p>
+    <div class="grid">
+      <svg viewBox="0 0 400 260" width="100%">
+        <rect x="40" y="220" width="320" height="16" fill="#eef0f8" stroke="#5f6485"/>
+        <rect x="160" y="185" width="80" height="35" fill="#eef0f8" stroke="#C77700" stroke-width="2"/><text x="200" y="207" fill="#C77700" font-size="11" text-anchor="middle">PART</text>
+        <rect id="jawL" x="100" y="185" width="30" height="35" fill="#F29D00" opacity=".8"/>
+        <rect id="jawR" x="270" y="185" width="30" height="35" fill="#F29D00" opacity=".8"/>
+        <g id="drill"><rect x="180" y="20" width="40" height="60" rx="4" fill="#eef0f8" stroke="#00009C" stroke-width="2"/><polygon points="194,80 206,80 200,110" fill="#00009C"/><text x="200" y="55" fill="#00009C" font-size="11" text-anchor="middle">DRILL</text></g>
+        <circle id="hole" cx="200" cy="190" r="0" fill="#ffffff" stroke="#00009C"/>
+      </svg>
+      <div>
+        <div class="row"><button class="grn" id="qStart" style="padding:14px 22px">▶ START</button><button class="cyan" id="qMode">MODE: STEP</button><button class="amb" id="qNext" disabled>NEXT STEP ▶</button></div>
+        <div class="readout" style="margin-top:10px"><div><small>CURRENT STATE</small><span id="qCur">IDLE</span></div><div><small>PARTS DONE</small><span id="qDone">0</span></div></div>
+        <div class="hint"><b>AUTO</b>: the machine runs all the steps by itself.<br><b>STEP</b>: you press NEXT for each step. Engineers use this during commissioning to check every movement slowly and safely.<br>In Sysmac Studio this is written with an <b>ENUM</b> (the list of states) and a <b>CASE</b> statement (what to do in each state).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NETWORK ============ -->
+<section class="page" id="p-net">
+  <h1>07 // ETHERCAT NETWORK</h1>
+  <p class="lead">Instead of one wire per signal, devices share <b>one network cable</b>. EtherCAT works like a <b>train</b>: one data frame leaves the PLC, passes through every station and comes back. Each station drops off and picks up its data <b>without stopping the train</b>.</p>
+  <div class="card glow">
+    <svg viewBox="0 0 820 220" width="100%" id="nSvg"></svg>
+    <div class="row"><button class="grn" id="nOne">▶ SEND 1 FRAME</button><button id="nAutoB">AUTO CYCLE: OFF</button><span style="font-size:13px;color:var(--dim)">Click a cable to cut or repair it.</span>
+      <span style="margin-left:auto">Online: <span id="nOn" style="color:var(--grn)">4 / 4</span> · Frames: <span id="nCnt" style="color:var(--cyan)">0</span></span></div>
+    <div class="explain fix" id="nMsg"></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h2>Hard-wired</h2><p class="lead" style="margin:0">Every sensor and output has its own pair of wires back to the cabinet. 4 drives × 16 signals = <b style="color:var(--red)">64+ wires</b>, many terminals, lots of places for a loose screw.</p></div>
+    <div class="card"><h2>EtherCAT</h2><p class="lead" style="margin:0"><b style="color:var(--grn)">One cable</b> from device to device (daisy chain). Every device is updated every cycle (around 1 ms). The PLC knows straight away which device dropped off, and exactly where.</p></div>
+  </div>
+</section>
+
+<!-- ============ HANDSHAKE ============ -->
+<section class="page" id="p-hs">
+  <h1>08 // MACHINE HANDSHAKE</h1>
+  <p class="lead">When machine <b>A</b> passes a part to machine <b>B</b>, they talk with simple ON/OFF signals, like runners passing the baton in a <b>relay race</b>: "I'm ready" → "Here it comes" → "Got it" → "OK, letting go".</p>
+  <div class="card glow">
+    <svg viewBox="0 0 800 170" width="100%">
+      <rect x="20" y="40" width="250" height="90" rx="8" fill="#ffffff" stroke="#00009C"/><text x="145" y="30" fill="#00009C" font-size="13" text-anchor="middle">MACHINE A (sender)</text>
+      <rect x="530" y="40" width="250" height="90" rx="8" fill="#ffffff" stroke="#F29D00"/><text x="655" y="30" fill="#F29D00" font-size="13" text-anchor="middle">MACHINE B (receiver)</text>
+      <rect x="40" y="100" width="720" height="10" fill="#eef0f8" stroke="#5f6485"/>
+      <rect id="hPart" x="120" y="72" width="40" height="28" fill="#eef0f8" stroke="#C77700" stroke-width="2"/>
+      <text id="hAtxt" x="145" y="62" fill="#1a1a2e" font-size="11" text-anchor="middle"></text>
+      <text id="hBtxt" x="655" y="62" fill="#1a1a2e" font-size="11" text-anchor="middle"></text>
+    </svg>
+    <div class="row"><button class="grn" id="hRun">▶ RUN</button><button id="hMode">MODE: STEP</button><button class="amb" id="hNext">NEXT STEP ▶</button><button class="amb" id="hRst">↺ RESET</button>
+      <span style="margin-left:auto">State: <span class="state st-IDLE" id="hState">IDLE</span></span></div>
+    <div class="grid">
+      <div>
+        <table id="hSig"></table>
+        <div class="sw" style="margin-top:10px"><div>Machine B is busy<small>B will not say READY</small></div><div class="toggle" id="hBusy"></div></div>
+        <div class="sw"><div>"RECEIVED" wire broken<small>B says "got it", but A never hears it</small></div><div class="toggle" id="hLost"></div></div>
+      </div>
+      <div>
+        <div style="font-size:13px;color:var(--dim);margin-bottom:6px">Timing diagram (like an oscilloscope)</div>
+        <canvas id="hTD" width="600" height="220" style="width:100%;background:#f6f7fc;border:1px solid var(--line);border-radius:4px"></canvas>
+        <div class="explain fix" id="hMsg" style="font-size:13px;margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="hint">Each machine waits for the other's signal before its next move. If a signal never comes, it must not wait forever: after <b>5 s</b> it raises a <b>handshake timeout</b> alarm that says <b>which step</b> got stuck. Real sites use the same idea: SMEMA between conveyors, SEMI E84 for wafer carriers.</div>
+  </div>
+</section>
+
+</main>
+<footer>Copyright © Stratus Automation 2026. All rights reserved.<br>YEP Technical Training · Control System Exposure Day · Training simulator only: not real machine behaviour or values</footer>
+
+<script>
+/* ---------- routing ---------- */
+const pages=['home','io','motion','fault','tmr','ana','seq','net','hs'];
+function route(){const h=(location.hash||'#home').slice(1);const p=pages.includes(h)?h:'home';
+  pages.forEach(x=>document.getElementById('p-'+x).classList.toggle('on',x===p));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+p));window.scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+const $=id=>document.getElementById(id);
+const ts=()=>new Date().toLocaleTimeString();
+function holdBtn(el,down,up){let held=false;el.style.touchAction='none';
+  el.addEventListener('pointerdown',e=>{e.preventDefault();if(el.disabled||held)return;held=true;try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('held');down()});
+  const u=()=>{if(!held)return;held=false;el.classList.remove('held');up()};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,u));
+  el.addEventListener('contextmenu',e=>e.preventDefault())}
+
+/* ---------- PAGE 1: I/O ---------- */
+document.querySelectorAll('.sub').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sub').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.subp').forEach(p=>p.classList.toggle('on',p.id==='s-'+b.dataset.s))});
+const tog=id=>{$(id).onclick=()=>$(id).classList.toggle('on')};const isOn=id=>$(id).classList.contains('on');
+const setTag=(id,v)=>{$(id).textContent=v?'TRUE':'FALSE';$(id).className='tag '+(v?'T':'F')};
+/* A: follow the signal */
+let aBox=false,aLvl=0;tog('aCut');tog('aBlown');
+const aToggle=()=>{aBox=!aBox;$('aBox').textContent=aBox?'REMOVE BOX':'PUT BOX ON CONVEYOR'};
+$('aBox').onclick=aToggle;$('boxA').onclick=aToggle;
+const aMsg=['No box. The sensor sees nothing, so every signal is OFF and the lamp is dark.',
+ '① The sensor sees the box and switches its output ON (24 V on its wire).',
+ '② The 24 V reaches the PLC input terminal IN 0. Its LED lights up. The PLC now has Box_Present = TRUE.',
+ '③ The program checks its rule: IF Box_Present = TRUE THEN Lamp = ON. Box_Present is TRUE, so it decides: lamp ON.',
+ '④ The PLC switches its output terminal OUT 0. The output LED lights up and sends power down the wire.',
+ '⑤ The lamp turns ON. Signal path complete: SENSOR → INPUT → PROGRAM → OUTPUT → LAMP.'];
+function aTarget(){if(!aBox)return 0;if(isOn('aCut'))return 1;if(isOn('aBlown'))return 4;return 5}
+setInterval(()=>{const t=aTarget();if(aLvl<t)aLvl++;else if(aLvl>t)aLvl=t;drawA()},380);
+function drawA(){const L=aLvl,G='#1E9E3A',D='#5f6485',on=(el,c)=>{$(el).setAttribute('stroke',c?G:D);$(el).classList.toggle('flow',c)};
+  $('boxA').setAttribute('transform',`translate(${aBox?108:0},0)`);
+  $('beamA').setAttribute('stroke',aBox?'#1E9E3A':'#D32F2F');
+  on('w1A',L>=2);on('w2A',L>=3);on('w3A',L>=4);on('w4A',L>=5);
+  $('inLed').setAttribute('fill',L>=2?G:'#eef0f8');$('progA').setAttribute('stroke',L>=3?'#F29D00':D);
+  $('outLed').setAttribute('fill',L>=4?G:'#eef0f8');
+  const lit=L>=5;$('lampA').setAttribute('fill',lit?'#C77700':'#eef0f8');$('lampA').style.filter=lit?'drop-shadow(0 0 18px #C77700)':'none';
+  [1,2,3,4,5].forEach(i=>$('l'+i).setAttribute('fill',L>=i?G:D));
+  $('xw').setAttribute('visibility',isOn('aCut')?'visible':'hidden');
+  setTag('aVar',L>=2);
+  let m=aMsg[L];
+  if(aBox&&isOn('aCut')&&L===1)m+=' <span style="color:var(--red)">But the cable is cut! The signal stops here. The PLC still thinks there is NO box. Check: sensor light ON, PLC input LED OFF → the problem is in between.</span>';
+  if(aBox&&isOn('aBlown')&&!isOn('aCut')&&L===4)m+=' <span style="color:var(--red)">But the lamp stays dark! PLC output LED is ON, so the PLC did its job. The problem is after the output: wire or lamp.</span>';
+  $('aTxt').innerHTML=m}
+/* B: logic gates */
+let gate='AND';tog('bA');tog('bB');
+const G_INFO={AND:{ex:'<b>AND</b>: output is ON only when <b>A and B are both</b> ON. Example: the press runs only if the safety door is closed <b>AND</b> the operator presses start.',a:'A · Safety door closed',b:'B · Start button pressed',o:'PRESS RUNS'},
+ OR:{ex:'<b>OR</b>: output is ON when <b>A or B (or both)</b> is ON. Example: a corridor light turns on from the switch at either end.',a:'A · Switch at front',b:'B · Switch at back',o:'LIGHT ON'},
+ NOT:{ex:'<b>NOT</b>: output is the <b>opposite</b> of A. Example: a warning lamp is ON when the door is <b>NOT</b> closed.',a:'A · Door closed',b:'',o:'WARNING LAMP'}};
+document.querySelectorAll('.gate').forEach(b=>b.onclick=()=>{gate=b.dataset.g;document.querySelectorAll('.gate').forEach(x=>x.classList.toggle('on',x===b));drawB()});
+document.querySelectorAll('#bA,#bB').forEach(t=>t.addEventListener('click',()=>setTimeout(drawB)));
+const f=(g,a,b)=>g==='AND'?a&&b:g==='OR'?a||b:!a;
+function contact(x,y,lbl,closed,nc){const c=closed?'#1E9E3A':'#5f6485';return `<g stroke="${c}" stroke-width="3"><line x1="${x}" y1="${y-14}" x2="${x}" y2="${y+14}"/><line x1="${x+20}" y1="${y-14}" x2="${x+20}" y2="${y+14}"/>${nc?`<line x1="${x-3}" y1="${y+14}" x2="${x+23}" y2="${y-14}"/>`:''}</g><text x="${x+10}" y="${y-20}" fill="#1a1a2e" font-size="12" text-anchor="middle">${lbl}</text>`}
+function coil(x,y,lbl,on){const c=on?'#1E9E3A':'#5f6485';return `<g fill="none" stroke="${c}" stroke-width="3"><path d="M${x+6} ${y-14} A14 14 0 0 0 ${x+6} ${y+14}"/><path d="M${x+22} ${y-14} A14 14 0 0 1 ${x+22} ${y+14}"/></g><text x="${x+14}" y="${y-20}" fill="#1a1a2e" font-size="12" text-anchor="middle">${lbl}</text>`}
+const wl=(x1,y1,x2,y2,s)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s?'#1E9E3A':'#b3b8d4'}" stroke-width="3"/>`;
+const rails=(h)=>`<line x1="10" y1="15" x2="10" y2="${h}" stroke="#1E9E3A" stroke-width="4"/><line x1="${h>150?430:410}" y1="15" x2="${h>150?430:410}" y2="${h}" stroke="#b3b8d4" stroke-width="4"/>`;
+function drawB(){const a=isOn('bA'),b=isOn('bB'),o=f(gate,a,b),I=G_INFO[gate];
+  $('bEx').innerHTML=I.ex;$('bLa').textContent=I.a;$('bLb').textContent=I.b;$('bLo').textContent=I.o;$('bBrow').style.display=gate==='NOT'?'none':'flex';
+  $('bOut').classList.toggle('on',o);
+  const rows=gate==='NOT'?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
+  $('bTT').innerHTML=`<tr><th>A</th>${gate!=='NOT'?'<th>B</th>':''}<th>OUTPUT</th></tr>`+rows.map(r=>{const cur=r[0]==a&&(gate==='NOT'||r[1]==b),out=f(gate,!!r[0],!!r[1]);
+    return `<tr style="${cur?'background:rgba(0,0,156,.15);box-shadow:inset 3px 0 0 var(--cyan)':''}">${r.map(v=>`<td>${v?'ON':'off'}</td>`).join('')}<td style="color:${out?'var(--grn)':'var(--dim)'}">${out?'ON':'off'}</td></tr>`}).join('');
+  let s=rails(140),y=60;
+  if(gate==='AND'){s+=wl(10,y,60,y,1)+contact(60,y,'A',a)+wl(80,y,170,y,a)+contact(170,y,'B',b)+wl(190,y,320,y,a&&b)+coil(320,y,'OUT',o)+wl(348,y,410,y,0)}
+  if(gate==='OR'){const y2=115;s+=wl(10,y,60,y,1)+contact(60,y,'A',a)+wl(80,y,180,y,a)+wl(35,y,35,y2,1)+wl(35,y2,60,y2,1)+contact(60,y2,'B',b)+wl(80,y2,180,y2,b)+wl(180,y2,180,y,b)+wl(180,y,320,y,o)+coil(320,y,'OUT',o)+wl(348,y,410,y,0)}
+  if(gate==='NOT'){s+=wl(10,y,60,y,1)+contact(60,y,'NOT A',!a,true)+wl(80,y,320,y,!a)+coil(320,y,'OUT',o)+wl(348,y,410,y,0)}
+  $('bLad').innerHTML=s}
+drawB();
+/* C: seal-in */
+let cMode=0,cS=false,cP=false,cQ=false,cAng=0;
+document.querySelectorAll('.cm').forEach(b=>b.onclick=()=>{cMode=+b.dataset.m;cQ=false;document.querySelectorAll('.cm').forEach(x=>x.classList.toggle('on',x===b))});
+holdBtn($('cStart'),()=>cS=true,()=>cS=false);holdBtn($('cStop'),()=>cP=true,()=>cP=false);
+const cTxt=['<b>Doorbell:</b> the motor runs only <b>while you hold START</b>. Let go and it stops. The PLC has no memory here. Try it.',
+ '<b>Latch:</b> tap START once and the motor <b>keeps running</b>. It only stops when you press STOP. Try it.'];
+function drawC(){
+  cQ=cMode?((cS||cQ)&&!cP):(cS&&!cP);
+  $('cEx').innerHTML=cTxt[cMode];
+  $('cMot').textContent=cQ?'MOTOR RUNNING':'MOTOR OFF';$('cMot').style.color=cQ?'var(--grn)':'var(--dim)';
+  $('cRing').setAttribute('stroke',cQ?'#1E9E3A':'#5f6485');
+  if(cQ)cAng=(cAng+12)%360;$('fan').setAttribute('transform',`rotate(${cAng} 100 100)`);
+  const y=60,y2=125,p=cS||(cMode&&cQ),stopOk=!cP;let s=rails(175);
+  s+=wl(10,y,60,y,1)+contact(60,y,'START',cS)+wl(80,y,170,y,cS);
+  if(cMode){s+=wl(40,y,40,y2,1)+wl(40,y2,90,y2,1)+contact(90,y2,'',cQ)+wl(110,y2,170,y2,cQ)+wl(170,y2,170,y,cQ)
+    +`<text x="100" y="${y2+34}" fill="#F29D00" font-size="12" text-anchor="middle">MOTOR (memory contact)</text><text x="215" y="${y2+5}" fill="#5f6485" font-size="11">◀ holds the motor ON</text>`}
+  s+=wl(170,y,220,y,p)+contact(220,y,'STOP',stopOk,true)+wl(240,y,340,y,p&&stopOk)+coil(340,y,'MOTOR',cQ)+wl(368,y,430,y,0);
+  $('cLad').innerHTML=s;requestAnimationFrame(drawC)}
+requestAnimationFrame(drawC);
+/* D: scan cycle */
+let dSpeed=900,dPh=0,dReal=false,dImg=false,dPrev=false,dOut=false,dTaps=0,dSeen=0,dScan=0,dTimer;
+holdBtn($('dBtn'),()=>{dReal=true;dTaps++;drawD()},()=>{dReal=false;drawD()});
+document.querySelectorAll('.sp').forEach(b=>b.onclick=()=>{dSpeed=+b.dataset.v;document.querySelectorAll('.sp').forEach(x=>x.classList.toggle('on',x===b));clearTimeout(dTimer);dLoop()});
+function seg(i,on){const a0=-90+i*120+3,a1=a0+114,r=110,r2=70,c=130,pt=(a,R)=>[c+R*Math.cos(a*Math.PI/180),c+R*Math.sin(a*Math.PI/180)];
+  const [x1,y1]=pt(a0,r),[x2,y2]=pt(a1,r),[x3,y3]=pt(a1,r2),[x4,y4]=pt(a0,r2),[tx,ty]=pt(a0+57,90);
+  const lbl=['① READ','② THINK','③ WRITE'][i];
+  return `<path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r2} ${r2} 0 0 0 ${x4} ${y4}Z" fill="${on?'#00009C':'#eef0f8'}" stroke="#00009C" ${on?'style="filter:drop-shadow(0 0 8px #00009C)"':''}/><text x="${tx}" y="${ty+4}" fill="${on?'#ffffff':'#1a1a2e'}" font-size="12" text-anchor="middle">${lbl}</text>`}
+function drawD(){$('dSeg').innerHTML=[0,1,2].map(i=>seg(i,dSpeed>10&&dPh===i)).join('');$('dCnt').textContent=dScan;
+  setTag('dReal',dReal);setTag('dImg',dImg);setTag('dOut',dOut);$('dTaps').textContent=dTaps;$('dSeen').textContent=dSeen;$('dLamp').classList.toggle('on',dOut)}
+function dStep(){if(dPh===0)dImg=dReal;if(dPh===1){if(dImg&&!dPrev)dSeen++;dPrev=dImg;}if(dPh===2){dOut=dImg;dScan++}}
+function dLoop(){if(dSpeed<10){for(let k=0;k<3;k++){dStep();dPh=(dPh+1)%3}}else{dStep();dPh=(dPh+1)%3}drawD();dTimer=setTimeout(dLoop,dSpeed<10?dSpeed:dSpeed)}
+dLoop();
+
+/* ---------- PAGE 2: MOTION ---------- */
+const PPR=10000,LEAD=10,ACC=150,MIN=0;let MAX=200; // placeholders
+const M={plc:false,ecat:false,pwr:false,homed:false,pos:37.4,vel:0,enc0:37.4,mode:'idle',target:0,jogDir:0,err:false,acc:0,t0:0};
+const mlog=(t,c='i')=>{const d=document.createElement('div');d.className=c;d.textContent=`[${ts()}] ${t}`;$('mlog').prepend(d)};
+$('bPLC').onclick=()=>{M.plc=!M.plc;if(!M.plc){M.ecat=false;M.pwr=false;M.mode='idle';M.vel=0;mlog('PLC in PROGRAM mode: all motion stopped','e')}else mlog('PLC in RUN mode','ok');ui()};
+$('bDRV').onclick=()=>{M.ecat=!M.ecat;if(!M.ecat){M.pwr=false;M.mode='idle';M.vel=0;mlog('EtherCAT link down: drive not operational','e')}else mlog('EtherCAT: INIT → PRE-OP → SAFE-OP → OP. Drive online','ok');ui()};
+$('bMOT').onclick=()=>{M.pwr=!M.pwr;if(!M.pwr){M.mode='idle';M.vel=0;mlog('MC_Power OFF: motor not energised','e')}else mlog('MC_Power ON: motor energised and holding','ok');ui()};
+function ready(){if(!M.pwr){mlog('Command rejected: axis not powered. Bring up the chain first','e');return false}if(M.err){mlog('Command rejected: axis in error. Press RESET ERROR','e');return false}return true}
+function err(t){M.err=true;M.mode='idle';M.vel=0;M.jogDir=0;mlog('AXIS ERROR: '+t,'e');ui()}
+holdBtn($('jP'),()=>{if(ready()){M.mode='jog';M.jogDir=1;mlog('MC_MoveJog + (velocity '+$('jogV').value+' mm/s)')}},()=>{if(M.mode==='jog')M.jogDir=0});
+holdBtn($('jN'),()=>{if(ready()){M.mode='jog';M.jogDir=-1;mlog('MC_MoveJog − (velocity '+$('jogV').value+' mm/s)')}},()=>{if(M.mode==='jog')M.jogDir=0});
+$('bHome').onclick=()=>{if(!ready())return;M.mode='home';M.homed=false;mlog('MC_Home: searching for home sensor…')};
+$('bAbs').onclick=()=>{if(!ready())return;if(!M.homed){mlog('MC_MoveAbsolute rejected: axis not homed (where is zero?)','e');return}
+  const t=+$('absT').value;if(t<MIN||t>MAX){mlog(`Target ${t} mm outside soft limits ${MIN}–${MAX} mm`,'e');return}
+  M.mode='move';M.t0=performance.now();mPk=0;M.target=t;mlog(`MC_MoveAbsolute → go TO ${t} mm`)};
+$('bRel').onclick=()=>{if(!ready())return;const d=+$('relD').value,t=M.pos+d;
+  if(M.homed&&(t<MIN||t>MAX)){mlog(`Relative ${d} mm would reach ${t.toFixed(1)} mm: outside soft limits`,'e');return}
+  M.mode='move';M.t0=performance.now();mPk=0;M.target=t;mlog(`MC_MoveRelative → move BY ${d>0?'+':''}${d} mm (to ${M.homed?t.toFixed(1)+' mm':'?'})`)};
+$('bStop').onclick=()=>{if(M.mode!=='idle'){M.mode='stop';mlog('MC_Stop: decelerating to zero','e')}};
+$('bReset').onclick=()=>{if(M.err){M.err=false;mlog('MC_Reset: error cleared','ok');ui()}else mlog('No error to reset')};
+function ui(){
+  $('bPLC').textContent=M.plc?'SET PROGRAM MODE':'SET RUN MODE';$('sPLC').textContent='Mode: '+(M.plc?'RUN':'PROGRAM');$('nPLC').classList.toggle('on',M.plc);
+  $('bDRV').disabled=!M.plc;$('bDRV').textContent=M.ecat?'UNLINK':'LINK ETHERCAT';$('sDRV').textContent='EtherCAT: '+(M.ecat?'OP':'INIT');$('nDRV').classList.toggle('on',M.ecat);$('w1').classList.toggle('on',M.ecat);
+  $('bMOT').disabled=!M.ecat;$('bMOT').textContent=M.pwr?'MC_Power OFF':'MC_Power ON';$('sMOT').textContent=M.err?'ERROR':'Power: '+(M.pwr?'ON':'OFF');$('nMOT').classList.toggle('on',M.pwr&&!M.err);$('w2').classList.toggle('on',M.pwr);
+  document.querySelectorAll('.mg').forEach(b=>b.disabled=!M.pwr);
+}
+ui();
+let last=performance.now();
+function mloop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;let vt=0;
+  const PA=+$('mAcc').value||100,PD=+$('mDec').value||100,PJ=+$('mJerk').value||600,PS=$('mS').checked;
+  let planned=false;if(M.mode!=='move'&&M.mode!=='home')M.plan=null;
+  const pTgt=M.mode==='home'?0:M.target,pKey=M.mode+':'+pTgt;
+  if(M.mode==='jog'){vt=M.jogDir*(+$('jogV').value||1);if(M.jogDir===0&&Math.abs(M.vel)<.01){M.mode='idle'}}
+  else if((M.mode==='move'||M.mode==='home')&&((M.plan&&M.plan.key===pKey)||Math.abs(M.vel)<0.5)){planned=true;
+    if(!M.plan||M.plan.key!==pKey)M.plan=makePlan(pKey,M.pos,pTgt,M.mode==='home'?15:(+$('movV').value||1),PA,PD,PJ,PS);
+    const P=M.plan;P.t+=dt;const vn=P.dir*planV(P,P.t);M.acc=dt>0?(vn-M.vel)/dt:0;M.pos+=(M.vel+vn)/2*dt;M.vel=vn;
+    if(P.t>=P.T){M.pos=pTgt;M.vel=0;M.acc=0;$('rMt').textContent=P.T.toFixed(2);M.plan=null;
+      if(M.mode==='home'){M.homed=true;M.enc0=0;mlog('Home sensor found. Position set to 0.000 mm, encoder reset','ok')}else mlog(`Done: in position at ${M.pos.toFixed(3)} mm`,'ok');M.mode='idle'}}
+  else if(M.mode==='move'||M.mode==='home'){
+    const tgt=M.mode==='home'?0:M.target,d=tgt-M.pos,vmax=M.mode==='home'?15:(+$('movV').value||1);
+    const brk=Math.abs(d)-(PS?Math.abs(M.vel)*PD/PJ*0.6+M.vel*M.vel*0.0:0);
+    vt=Math.sign(d)*Math.min(vmax,Math.sqrt(2*PD*Math.max(0,brk)),PS?4*Math.abs(d):1e9);
+    if(d*M.vel<0&&Math.abs(d)<0.3){M.pos=tgt;M.vel=0;M.acc=0;vt=0}
+    if(Math.abs(d)<.02&&Math.abs(M.vel)<3){M.pos=tgt;M.vel=0;M.acc=0;vt=0;$('rMt').textContent=((now-M.t0)/1000).toFixed(2);
+      if(M.mode==='home'){M.homed=true;M.enc0=0;mlog('Home sensor found. Position set to 0.000 mm, encoder reset','ok')}else mlog(`Done: in position at ${M.pos.toFixed(3)} mm`,'ok');M.mode='idle'}}
+  else if(M.mode==='stop'){vt=0;if(Math.abs(M.vel)<.01){M.mode='idle';mlog('Stopped at '+(M.homed?M.pos.toFixed(3)+' mm':'(unknown, not homed)'),'ok')}}
+  if(!planned){const e=vt-M.vel,up=Math.abs(vt)>Math.abs(M.vel)&&vt*M.vel>=0,lim=up?PA:PD;
+   let aDes=PS?Math.sign(e)*Math.min(lim,Math.sqrt(2*PJ*Math.abs(e))):Math.max(-lim,Math.min(lim,e/dt));
+   if(PS){const jd=PJ*dt;M.acc+=Math.max(-jd,Math.min(jd,aDes-M.acc))}else M.acc=aDes;
+   const v0=M.vel;M.vel+=M.acc*dt;if((vt-v0)*(vt-M.vel)<0){M.vel=vt;if(!PS)M.acc=0}
+   if(M.mode==='idle'){M.acc=0}}
+  {const tn=now/1000;mHist.push([tn,M.vel,M.acc]);while(mHist.length&&mHist[0][0]<tn-8.2)mHist.shift();}if(Math.abs(M.acc)>mPk)mPk=Math.abs(M.acc);
+  if(!planned&&(M.mode!=='idle'||M.vel!==0))M.pos+=M.vel*dt;
+  if(M.mode==='idle')M.vel=0;
+  if(M.pos>MAX+5){M.pos=MAX+5;err('Hardware limit + reached')}
+  if(M.pos<-5&&M.mode!=='home'){M.pos=-5;err('Hardware limit − reached')}
+  if(M.homed&&M.mode==='jog'&&(M.pos>MAX||M.pos<MIN)){M.pos=Math.max(MIN,Math.min(MAX,M.pos));M.vel=0;M.jogDir=0;M.mode='idle';mlog('Soft limit reached: jog stopped','e')}
+  const enc=Math.round((M.pos-M.enc0)/LEAD*PPR);
+  $('rAcc').textContent=M.acc.toFixed(0);$('rPk').textContent=mPk.toFixed(0);
+  $('rEnc').textContent=enc.toLocaleString();$('rPos').textContent=M.homed?M.pos.toFixed(3):'---';$('rVel').textContent=M.vel.toFixed(1);
+  $('rHome').textContent=M.homed?'YES':'NO';$('rHome').style.color=M.homed?'var(--grn)':'var(--amb)';
+  $('rotor').setAttribute('transform',`rotate(${(M.pos/LEAD*360)%360} 80 100)`);
+  $('carriage').setAttribute('transform',`translate(${156+M.pos/MAX*336},0)`);
+  requestAnimationFrame(mloop)}
+let mHist=[],mPk=0;
+document.querySelectorAll('.mp').forEach(b=>b.onclick=()=>{const p=b.dataset.p.split(',');$('mAcc').value=p[0];$('mDec').value=p[1];$('mJerk').value=p[2];mlog(`Profile: accel ${p[0]}, decel ${p[1]} mm/s², jerk ${p[2]} mm/s³`)});
+function nice(x){const p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+function mChart(){const cv=$('mChart'),c=cv.getContext('2d'),W=cv.width,H=cv.height,L=58,R=62,T=14,B=34,pw=W-L-R,ph=H-T-B,cs=getComputedStyle(document.body),
+  cy=cs.getPropertyValue('--cyan').trim(),mg=cs.getPropertyValue('--mag').trim(),ln=cs.getPropertyValue('--line').trim(),dm=cs.getPropertyValue('--dim').trim(),tx=cs.getPropertyValue('--txt').trim()||dm;
+  c.clearRect(0,0,W,H);const tn=performance.now()/1000;
+  const vS=nice(Math.max(10,...mHist.map(h=>Math.abs(h[1])))),aS=nice(Math.max(20,...mHist.map(h=>Math.abs(h[2]))));
+  const X=t=>L+pw-(tn-t)/8*pw,Yv=v=>T+ph/2-v/vS*(ph/2),Ya=a=>T+ph/2-a/aS*(ph/2);
+  c.font='11px Arial';c.lineWidth=1;
+  for(let i=-2;i<=2;i++){const y=T+ph/2-i*ph/4;c.strokeStyle=ln;c.beginPath();c.moveTo(L,y);c.lineTo(L+pw,y);c.stroke();
+    c.fillStyle=cy;c.textAlign='right';c.fillText((vS*i/2).toString(),L-6,y+4);c.fillStyle=mg;c.textAlign='left';c.fillText((aS*i/2).toString(),L+pw+6,y+4)}
+  for(let s=0;s<=8;s++){const x=L+pw-s/8*pw;c.strokeStyle=ln;c.beginPath();c.moveTo(x,T);c.lineTo(x,T+ph);c.stroke();c.fillStyle=dm;c.textAlign='center';c.fillText(s?('-'+s+' s'):'now',x,T+ph+16)}
+  c.strokeStyle=tx;c.lineWidth=2;c.beginPath();c.moveTo(L,T);c.lineTo(L,T+ph);c.lineTo(L+pw,T+ph);c.lineTo(L+pw,T);c.stroke();
+  c.beginPath();c.moveTo(L,T+ph/2);c.lineTo(L+pw,T+ph/2);c.stroke();
+  c.save();c.translate(14,T+ph/2);c.rotate(-Math.PI/2);c.fillStyle=cy;c.textAlign='center';c.font='bold 11px Arial';c.fillText('Velocity (mm/s)',0,0);c.restore();
+  c.save();c.translate(W-12,T+ph/2);c.rotate(Math.PI/2);c.fillStyle=mg;c.textAlign='center';c.font='bold 11px Arial';c.fillText('Acceleration (mm/s²)',0,0);c.restore();
+  c.fillStyle=dm;c.textAlign='center';c.font='bold 11px Arial';c.fillText('Time',L+pw/2,H-3);
+  c.save();c.beginPath();c.rect(L,T,pw,ph);c.clip();
+  [[1,cy,Yv],[2,mg,Ya]].forEach(([k,col,Y])=>{c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();mHist.forEach((h,i)=>{const x=X(h[0]),y=Y(h[k]);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()});
+  c.restore();requestAnimationFrame(mChart)}
+requestAnimationFrame(mChart);
+requestAnimationFrame(mloop);
+
+/* ---------- PAGE 3: FAULT ---------- */
+const F={state:'IDLE',step:0,x:0,t:0,valve:false,alarm:null};
+const flog=(t,c='i')=>{const d=document.createElement('div');d.className=c;d.textContent=`[${ts()}] ${t}`;$('flog').prepend(d)};
+['fx1','fx2','fx3'].forEach(id=>$(id).onclick=()=>{$(id).classList.toggle('on');flog(($(id).classList.contains('on')?'Fault injected: ':'Fault fixed: ')+$(id).previousElementSibling.firstChild.textContent.trim(),$(id).classList.contains('on')?'e':'ok')});
+const fx=id=>$(id).classList.contains('on');
+$('fStart').onclick=()=>{if(F.state==='ERROR'){flog('Cannot start: alarm active. Fix and RESET first','e');return}if(F.state==='IDLE'){F.state='RUNNING';F.step=1;F.t=0;flog('Cycle started','ok')}};
+$('fStop').onclick=()=>{if(F.state==='RUNNING'){F.state='IDLE';F.valve=false;F.step=0;flog('Cycle stopped by operator')}};
+$('fReset').onclick=()=>{if(F.state!=='ERROR'){flog('Nothing to reset');return}
+  if(fx('fx1')||fx('fx2')||fx('fx3')){flog('RESET refused: fault still present. Find and fix it first','e');return}
+  F.valve=false;F.state='IDLE';F.step=0;F.alarm=null;flog('Alarm reset. Cylinder retracting to home. Machine IDLE','ok')};
+let fl=performance.now();
+function floop(now){const dt=Math.min(.05,(now-fl)/1000);fl=now;
+  if(F.state==='RUNNING'){F.t+=dt;
+    if(F.step===1){F.valve=true;if(sExt()){F.step=2;F.t=0}else if(F.t>2)alarm('A101','Cylinder EXTEND timeout: extended sensor not ON within 2 s')}
+    else if(F.step===2){F.valve=false;if(sRet()){F.step=1;F.t=0}else if(F.t>2)alarm('A102','Cylinder RETRACT timeout: retracted sensor not ON within 2 s')}}
+  const can=!fx('fx2')&&!(fx('fx3')&&F.valve), drive=F.valve&&!fx('fx3');
+  if(!fx('fx2')){const tgt=drive?1:0;F.x+=Math.sign(tgt-F.x)*Math.min(Math.abs(tgt-F.x),dt*1.4)}
+  $('piston').setAttribute('x',30+F.x*150);$('rod').setAttribute('x',70+F.x*150);
+  $('sRet').setAttribute('fill',sRet()?'#C77700':'#eef0f8');$('sExt').setAttribute('fill',sExt()?'#C77700':'#eef0f8');
+  $('tmr').textContent=(F.state==='RUNNING'?F.t:0).toFixed(1)+' s';$('tmr').setAttribute('fill',F.t>1.5&&F.state==='RUNNING'?'#D32F2F':'#00009C');
+  $('mState').textContent=F.state;$('mState').className='state st-'+F.state;
+  $('tG').classList.toggle('on',F.state==='RUNNING');$('tA').classList.toggle('on',F.state==='IDLE');$('tR').classList.toggle('on',F.state==='ERROR'&&(now%1000<500));
+  requestAnimationFrame(floop)}
+const sExt=()=>F.x>.98&&!fx('fx1'), sRet=()=>F.x<.02;
+function alarm(code,msg){F.state='ERROR';F.alarm={code,msg,t:ts()};flog(code+' '+msg,'e');
+  $('alarms').innerHTML='<tr><th>Time</th><th>Code</th><th>Message</th></tr>'+`<tr><td>${F.alarm.t}</td><td style="color:var(--red)">${code}</td><td>${msg}</td></tr>`}
+setInterval(()=>{if(!F.alarm)$('alarms').innerHTML='<tr><th>Time</th><th>Code</th><th>Message</th></tr><tr><td colspan="3" style="color:var(--dim)">No active alarms</td></tr>'},300);
+requestAnimationFrame(floop);
+/* ---------- PAGE 4: TIMERS & COUNTERS ---------- */
+let tIn=false,tET=0,kRun=false,kCV=0,kBoxes=[],kSpawn=0,kPrev=false,kFullF=false;
+holdBtn($('tHold'),()=>tIn=true,()=>tIn=false);
+$('kRun').onclick=()=>{if(kFullF)return;kRun=!kRun;$('kRun').textContent=kRun?'AUTO FEED OFF':'AUTO FEED ON'};
+$('kOne').onclick=()=>{if(!kFullF&&!kBoxes.some(x=>x<0))kBoxes.push(-40)};$('kRst').onclick=()=>{kCV=0;kFullF=false;kBoxes=kBoxes.filter(x=>x<290);$('kRun').textContent=kRun?'AUTO FEED OFF':'AUTO FEED ON'};
+/* ---------- PAGE 5: ANALOG ---------- */
+let aL=50,aP=false,aHist=[],aFault=false,aManOn=false;tog('aCutW');tog('aAuto');holdBtn($('aMan'),()=>aManOn=true,()=>aManOn=false);
+/* ---------- PAGE 6: SEQUENCE ---------- */
+const QS=[['IDLE','Waiting for START. Press ▶ START.'],['CLAMP','Close the clamp. Wait for sensor: "clamp closed".'],['DRILL DOWN','Drill down. Wait for sensor: "drill at bottom".'],['DRILL UP','Drill up. Wait for sensor: "drill at top".'],['UNCLAMP','Open the clamp. Wait for sensor: "clamp open".'],['DONE','Part finished. Count +1, then back to IDLE.']];
+let qS=0,qT=0,qAuto=false,qOk=false,qDone=0,qClamp=0,qDrill=0;
+$('qStates').innerHTML=QS.map((s,i)=>`<div class="node" id="qn${i}" style="min-width:100px;padding:8px"><b style="font-size:12px">${s[0]}</b></div>${i<QS.length-1?'<span style="color:var(--dim)">→</span>':''}`).join('');
+$('qStart').onclick=()=>{if(qS===0){qS=1;qT=0;qOk=false}};
+$('qMode').onclick=()=>{qAuto=!qAuto;$('qMode').textContent='MODE: '+(qAuto?'AUTO':'STEP')};
+$('qNext').onclick=()=>{if(qOk)qAdv()};
+function qAdv(){qOk=false;qT=0;if(qS===5){qS=0;qDone++}else qS++}
+/* ---------- PAGE 7: NETWORK ---------- */
+const NN=['PLC (master)','Drive 1','Drive 2','I/O module','Gripper drive'],NX=[70,230,390,550,710];
+let nCut=[false,false,false,false],nPos=0,nDir=1,nCnt=0,nFlash=[0,0,0,0,0],nAuto=false,nActive=false;
+function nReach(){let r=0;while(r<4&&!nCut[r])r++;return r}
+$('nSvg').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-cut]');if(!g)return;const i=+g.dataset.cut;nCut[i]=!nCut[i];nPos=0;nDir=1});
+function nDraw(){const r=nReach();let s='';
+  for(let i=0;i<4;i++){const cut=nCut[i],x1=NX[i]+50,x2=NX[i+1]-50,col=cut?'#D32F2F':(i<r?'#1E9E3A':'#b3b8d4');
+    s+=`<g style="cursor:pointer" data-cut="${i}"><rect x="${x1}" y="85" width="${x2-x1}" height="50" fill="transparent"/>
+    <line x1="${x1}" y1="100" x2="${x2}" y2="100" stroke="${col}" stroke-width="3" ${cut?'stroke-dasharray="8 8"':''}/><line x1="${x1}" y1="120" x2="${x2}" y2="120" stroke="${col}" stroke-width="3" opacity=".5" ${cut?'stroke-dasharray="8 8"':''}/>
+    ${cut?`<text x="${(x1+x2)/2}" y="116" fill="#D32F2F" font-size="20" text-anchor="middle">✂</text>`:''}</g>`}
+  NN.forEach((n,i)=>{const on=i<=r,fl=nFlash[i]>0;
+    s+=`<rect x="${NX[i]-50}" y="70" width="100" height="80" rx="8" fill="${fl?'rgba(30,158,58,.2)':'#ffffff'}" stroke="${!on?'#D32F2F':i?'#1E9E3A':'#00009C'}" stroke-width="2"/>
+    <text x="${NX[i]}" y="105" fill="#1a1a2e" font-size="12" text-anchor="middle">${n}</text>
+    <text x="${NX[i]}" y="128" fill="${on?'#1E9E3A':'#D32F2F'}" font-size="11" text-anchor="middle">${i?(on?'OP':'OFFLINE'):'SENDS FRAME'}</text>`});
+  const tx=NX[0]+nPos,ty=nDir>0?100:120;
+  s+=`<rect x="${tx-14}" y="${ty-7}" width="28" height="14" rx="4" fill="#C77700" style="filter:drop-shadow(0 0 6px #C77700)"/>`;
+  s+=`<text x="410" y="185" fill="#5f6485" font-size="11" text-anchor="middle">top line: frame going out → · bottom line: frame coming back ←</text>`;
+  $('nSvg').innerHTML=s;$('nOn').textContent=r+' / 4';$('nOn').style.color=r<4?'var(--red)':'var(--grn)';$('nCnt').textContent=nCnt;
+  $('nMsg').innerHTML=r<4?`<span style="color:var(--red)">Cable cut after <b>${NN[r]}</b>.</span> The frame turns around at the last device it can reach, so devices before the cut keep working. The PLC reports exactly which devices are lost: <b>${NN.slice(r+1).join(', ')}</b>. In a real machine, those axes stop and an alarm tells the engineer where to look.`:'All devices online. The frame (yellow) visits every device and comes back in every cycle. Each device flashes as it reads its commands and writes its status into the passing frame.'}
+/* ---------- PAGE 8: HANDSHAKE ---------- */
+const HS=['READY (B→A)','SENDING (A→B)','RECEIVED (B→A)'];
+let hRun=false,hStep=0,hT=0,hSig={r:0,s:0,v:0},hA_v=0,hPx=0,hHist=[],hAlarm='',hCnt=0;tog('hBusy');tog('hLost');
+$('hRun').onclick=()=>{if(hAlarm)return;hRun=!hRun;$('hRun').textContent=hRun?'■ PAUSE':'▶ RUN'};
+$('hRst').onclick=()=>{hAlarm='';hHold=false;hGo=false;hStep=0;hT=0;hSig={r:0,s:0,v:0};hPx=0;hRun=false;$('hRun').textContent='▶ RUN'};
+const hMsgs=['Step 1: A has a part. A waits for B to say <b>READY</b>.','Step 2: B is READY. A switches <b>SENDING</b> ON and pushes the part across.','Step 3: the part arrives at B. B switches <b>RECEIVED</b> ON ("got it") and drops READY.','Step 4: A sees RECEIVED, so it switches SENDING OFF ("OK, letting go").','Step 5: B sees SENDING OFF, clears RECEIVED and processes the part. Then it starts again.'];
+
+/* ---------- shared loop for pages 4–8 ---------- */
+let xl=performance.now(),hSample=0;
+function xloop(now){const dt=Math.min(.05,(now-xl)/1000);xl=now;
+  /* timer */
+  const PT=+$('tPT').value||3;tET=tIn?Math.min(tET+dt,PT):0;
+  $('tBar').style.width=(tET/PT*100)+'%';$('tET').textContent=tET.toFixed(1);$('tPTs').textContent=PT.toFixed(1);
+  $('tLin').classList.toggle('on',tIn);$('tLq').classList.toggle('on',tIn&&tET>=PT);  /* counter */
+  const PV=+$('kPV').value||6;$('kPVs').textContent=PV;
+  if(kRun){kSpawn-=dt;if(kSpawn<=0){kBoxes.push(-40);kSpawn=1.1}}if(!kFullF)kBoxes=kBoxes.map(x=>x+90*dt);kBoxes=kBoxes.filter(x=>x<540);
+  const sens=kBoxes.some(x=>x<301&&x+36>301);if(sens&&!kPrev){kCV++;if(kCV>=PV){kFullF=true;kRun=false;$('kRun').textContent='AUTO FEED ON'}}kPrev=sens;
+  $('kBoxes').innerHTML=kBoxes.map(x=>`<rect x="${x}" y="60" width="36" height="34" fill="#eef0f8" stroke="#C77700" stroke-width="2"/>`).join('');
+  $('kBeam').setAttribute('stroke',sens?'#1E9E3A':'#D32F2F');$('kCV').textContent=kCV;$('kFull').classList.toggle('on',kFullF);
+  /* analog */
+  const lo=+$('aLo').value,hi=+$('aHi').value,cut=isOn('aCutW');
+  const mA=cut?0:4+16*aL/100;aFault=mA<3.6;
+  if(aFault)aP=false;else if(isOn('aAuto')){if(aL<lo)aP=true;if(aL>hi)aP=false}else aP=aManOn;
+  aL=Math.max(0,Math.min(100,aL+((aP?9:0)-(+$('aDrain').value)*.08)*dt));
+  const raw=aFault?0:Math.round((mA-4)/16*10000),lv=aFault?NaN:raw/100;
+  $('aMA').textContent=mA.toFixed(2);$('aRaw').textContent=raw;$('aLvl').textContent=aFault?'FAULT':lv.toFixed(1);$('aLvl').style.color=aFault?'var(--red)':'';
+  $('aPump').textContent=aP?'ON':'OFF';$('aPump').style.color=aP?'var(--grn)':'var(--dim)';
+  $('water').setAttribute('y',263-aL*2.18);$('water').setAttribute('height',aL*2.18);
+  $('flowIn').setAttribute('height',aP?263-45-aL*2.18:0);$('pump').setAttribute('stroke',aP?'#1E9E3A':'#00009C');$('pump').style.filter=aP?'drop-shadow(0 0 8px #1E9E3A)':'none';
+  const yH=263-hi*2.18,yL=263-lo*2.18;['spHi','spLo'].forEach((id,i)=>{const y=i?yL:yH;$(id).setAttribute('y1',y);$(id).setAttribute('y2',y);$(id+'T').setAttribute('y',y+4)});
+  $('cutX').setAttribute('visibility',cut?'visible':'hidden');
+  $('aMsg').innerHTML=aFault?'<span style="color:var(--red)"><b>SENSOR FAULT:</b> signal is 0 mA (below 4 mA). The wire is broken, so the PLC cannot trust the level. The pump is forced OFF.</span>':`Scaling: Level % = (mA − 4) ÷ 16 × 100 = (${mA.toFixed(2)} − 4) ÷ 16 × 100 = <b>${lv.toFixed(1)} %</b>`;
+  /* sequence */
+  qT+=dt;const run=qS>0&&qS<6;
+  if(run&&!qOk&&qT>1.3)qOk=true;
+  if(qOk&&(qAuto||qS===5)&&qT>1.6)qAdv();
+  const tgtC=(qS>=1&&qS<=4)?1:0,tgtD=qS===2?1:0;qClamp+=Math.sign(tgtC-qClamp)*Math.min(Math.abs(tgtC-qClamp),dt);qDrill+=Math.sign(tgtD-qDrill)*Math.min(Math.abs(tgtD-qDrill),dt);
+  $('jawL').setAttribute('x',100+qClamp*30);$('jawR').setAttribute('x',270-qClamp*30);$('drill').setAttribute('transform',`translate(0,${qDrill*80})`);
+  if(qDrill>.95)$('hole').setAttribute('r',8);if(qS===0&&qT>.3)$('hole').setAttribute('r',0);
+  QS.forEach((s,i)=>{const n=$('qn'+i);n.classList.toggle('on',i===qS);n.style.borderColor=i===qS?(qOk?'#1E9E3A':'#00009C'):''});
+  $('qCur').textContent=QS[qS][0];$('qDone').textContent=qDone;$('qNext').disabled=qAuto||!qOk||qS===5;
+  $('qMsg').innerHTML=`<b>${QS[qS][0]}:</b> ${QS[qS][1]} `+(run&&qS<5?(qOk?'<span style="color:var(--grn)">✔ Sensor confirmed.</span>'+(qAuto?' Moving to the next step…':' Press NEXT STEP.'):'<span style="color:var(--amb)">… waiting for the sensor</span>'):'');
+  /* network */
+  nFlash=nFlash.map(v=>Math.max(0,v-dt));const reach=NX[nReach()]-NX[0];
+  if(nActive||nAuto)nPos+=nDir*(nAuto?900:300)*dt;NX.forEach((x,i)=>{if(Math.abs(NX[0]+nPos-x)<12&&i<=nReach())nFlash[i]=.15});
+  if(nDir>0&&nPos>=reach){nPos=reach;nDir=-1}if(nDir<0&&nPos<=0){nPos=0;nDir=1;if(nActive||nAuto)nCnt++;if(!nAuto)nActive=false}
+  nDraw();
+  /* handshake */
+  if(hRun&&!hAlarm){hT+=dt;
+    if(hStep===0){if(!isOn('hBusy')&&hT>.6)hSig.r=1;if(hSig.r&&hT>1)hTo(1);else if(isOn('hBusy')&&hT>5)hAlarmF('A: timeout at step 1. B never said READY')}
+    else if(hStep===1){hSig.s=1;hPx=Math.min(1,hPx+dt/1.6);if(hPx>=1)hTo(2)}
+    else if(hStep===2){if(hT>.4){hSig.v=1;hSig.r=0}hA_v=isOn('hLost')?0:hSig.v;if(hA_v)hTo(3);else if(hT>5)hAlarmF('A: timeout at step 3. RECEIVED never arrived')}
+    else if(hStep===3){if(hT>.5){hSig.s=0;hTo(4)}}
+    else if(hStep===4){if(hT>.5)hSig.v=0;if(hT>2&&hTo(0)){hPx=0;hCnt++}}}
+  hSample+=dt;if(hSample>.05){hSample=0;if(hRun&&!hAlarm||hHist.length===0){hHist.push([hSig.r,hSig.s,hSig.v]);if(hHist.length>240)hHist.shift()}}
+  $('hPart').setAttribute('x',120+hPx*520);$('hPart').setAttribute('visibility',hStep===4&&hT>1.5?'hidden':'visible');
+  $('hAtxt').textContent=hStep===0?'waiting for READY…':hStep===1?'SENDING part →':hStep===2?'waiting for RECEIVED…':'releasing';
+  $('hBtxt').textContent=isOn('hBusy')&&hStep===0?'BUSY (not ready)':hStep===0?'READY':hStep>=2?'got it!':'receiving…';
+  $('hSig').innerHTML='<tr><th>Signal</th><th>Value</th></tr>'+HS.map((n,i)=>{const v=[hSig.r,hSig.s,hSig.v][i];return `<tr><td>${n}</td><td><span class="tag ${v?'T':'F'}">${v?'ON':'OFF'}</span></td></tr>`}).join('')+`<tr><td>Parts transferred</td><td style="color:var(--cyan)">${hCnt}</td></tr>`;
+  $('hMsg').innerHTML=hAlarm?`<span style="color:var(--red)"><b>ALARM:</b> ${hAlarm}. Fix the cause, then press RESET.</span>`:hMsgs[hStep]+(hHold?' <span style="color:var(--amb)">→ Press NEXT STEP ▶</span>':!hRun?' <span style="color:var(--dim)">(Press RUN or NEXT STEP to begin.)</span>':'');
+  $('hState').textContent=hAlarm?'ERROR':hRun?'RUNNING':'IDLE';$('hState').className='state st-'+(hAlarm?'ERROR':hRun?'RUNNING':'IDLE');
+  requestAnimationFrame(xloop)}
+let hAuto=false,hGo=false,hHold=false;function hTo(x){if(!hAuto&&!hGo){hHold=true;return false}hGo=false;hHold=false;hStep=x;hT=0;return true}
+$('hMode').onclick=()=>{hAuto=!hAuto;$('hMode').textContent='MODE: '+(hAuto?'AUTO':'STEP')};
+$('hNext').onclick=()=>{if(hAlarm)return;if(!hRun){hRun=true;$('hRun').textContent='■ PAUSE'}else hGo=true};
+$('nOne').onclick=()=>{nActive=true};$('nAutoB').onclick=()=>{nAuto=!nAuto;$('nAutoB').textContent='AUTO CYCLE: '+(nAuto?'ON':'OFF')};
+function hAlarmF(m){hAlarm=m;hRun=false;$('hRun').textContent='▶ RUN'}
+/* canvases (4 Hz) */
+setInterval(()=>{
+  aHist.push(aL);if(aHist.length>240)aHist.shift();
+  let c=$('aTrend').getContext('2d'),W=600,H=180;c.clearRect(0,0,W,H);
+  c.strokeStyle='#c9cde6';for(let i=0;i<=4;i++){c.beginPath();c.moveTo(0,i*H/4);c.lineTo(W,i*H/4);c.stroke()}
+  [[+$('aHi').value,'#F29D00'],[+$('aLo').value,'#C77700']].forEach(([v,col])=>{c.strokeStyle=col;c.setLineDash([6,4]);c.beginPath();c.moveTo(0,H-v/100*H);c.lineTo(W,H-v/100*H);c.stroke()});c.setLineDash([]);
+  c.strokeStyle='#00009C';c.lineWidth=2;c.shadowColor='#00009C';c.shadowBlur=8;c.beginPath();aHist.forEach((v,i)=>{const x=W-(aHist.length-1-i)*2.5,y=H-v/100*H;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.shadowBlur=0;c.lineWidth=1;
+  c=$('hTD').getContext('2d');W=600;H=220;c.clearRect(0,0,W,H);const cols=['#F29D00','#00009C','#1E9E3A'];
+  HS.forEach((n,k)=>{const base=60+k*65;c.fillStyle='#5f6485';c.font='11px Consolas';c.fillText(n,4,base-30);
+    c.strokeStyle=cols[k];c.lineWidth=2;c.beginPath();hHist.forEach((s,i)=>{const x=W-(hHist.length-1-i)*2.5,y=base-(s[k]?24:0);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()});c.lineWidth=1;
+},250);
+requestAnimationFrame(xloop);
+
+/* ---------- SOP (how to test) ---------- */
+const SOP={
+'p-motion':['Press <b>SET RUN MODE</b> on the PLC. The PLC is now running its program.','Press <b>LINK ETHERCAT</b>. The wire to the drive turns green: the drive is online.','Press <b>MC_Power ON</b>. The motor is now powered and holding its position.','<b>Hold JOG +</b>. The motor turns and the encoder count goes up. Let go and it stops. Try <b>JOG −</b>.','Press <b>MOVE ABS</b>. It is refused, because the axis is not homed. Read the event log.','Press <b>HOME</b>. The load moves to the home sensor and the position becomes 0.000 mm.','Press <b>MOVE ABS</b> (150 mm), then press it again. The second press does nothing: it is already AT 150.','Press <b>MOVE REL</b> (25 mm) twice. It moves 25 mm further each time.','Bonus: set ABS to 300 mm (outside the limits) and see what happens.','<b>Step 3 · Profile:</b> press <b>GENTLE</b>, then MOVE REL. Watch the smooth S-shaped velocity curve and note the MOVE TIME.','Press <b>AGGRESSIVE</b> and repeat: much faster, but the acceleration jumps sharply (more shake).','Look at the <b>Time calculator</b>: set Distance = 100 mm, then run MOVE REL 100 mm and compare its result with MOVE TIME.','Untick <b>S-curve</b>: the acceleration becomes a sudden square step (trapezoid profile). Tick it again and lower the Jerk to see a softer start.'],
+'p-fault':['Press <b>START CYCLE</b>. The cylinder moves out and back. Watch the timer count up to each sensor.','Switch ON <b>Extended sensor broken</b>. Within 2 s the alarm A101 appears and the state turns ERROR.','Press <b>RESET</b>. It is refused, because the fault is still there.','Switch the fault OFF (repaired), then press <b>RESET</b>. The machine goes back to IDLE.','Repeat with <b>Air supply off</b> and <b>Valve wire cut</b>. Notice the alarm text is the same: you must follow the signal to find the real cause.'],
+'p-tmr':['TIMER: <b>tap</b> BLOCK SENSOR quickly. The bar resets: no alarm.','<b>Hold</b> BLOCK SENSOR until the bar is full (3 s). The JAM alarm lamp lights.','Let go: the alarm clears and the timer resets. Change PT to 1 s and try again.','COUNTER: press <b>+ SEND 1 BOX</b> a few times. COUNT goes up by 1 for each box.','Press <b>AUTO FEED ON</b> and let it run until the count reaches 6. The CARTON FULL lamp lights and the conveyor stops.','Press <b>RESET (new carton)</b>. The count goes back to 0.'],
+'p-ana':['<b>Hold RUN PUMP</b>. The tank fills and the mA signal rises. Check: 50 % = 12 mA.','Move the <b>drain slider</b> to the right. The level falls.','Switch ON <b>PLC automatic pump control</b>. The PLC now starts the pump below LOW and stops it above HIGH. Watch the trend go up and down.','Change LOW and HIGH. Close them together (e.g. 50 / 52): the pump switches much more often.','Switch ON <b>Cut the sensor wire</b>. The signal drops to 0 mA, SENSOR FAULT appears and the pump is forced OFF.','Repair the wire. Control comes back.'],
+'p-seq':['MODE starts in <b>STEP</b>. Press <b>▶ START</b>. The state moves to CLAMP and waits for the sensor.','When the message shows <b>✔ Sensor confirmed</b>, press <b>NEXT STEP</b>. Watch the drawing and the highlighted state.','Go through all the steps: CLAMP → DRILL DOWN → DRILL UP → UNCLAMP → DONE → IDLE.','Press <b>MODE</b> to switch to AUTO, then press START. The machine now runs all the steps by itself.','Question: why must the drill never go down before the clamp is closed?'],
+'p-net':['Press <b>▶ SEND 1 FRAME</b>. Follow the yellow frame out to the last device and back. Each device flashes as it reads and writes.','Click the cable between <b>Drive 2</b> and the <b>I/O module</b> to cut it.','Send a frame again. It turns around at Drive 2. The devices after the cut show OFFLINE.','Read the message: the PLC knows exactly which devices are lost.','Click the cut cable again to repair it. Turn <b>AUTO CYCLE</b> on to see continuous traffic.'],
+'p-hs':['MODE starts in <b>STEP</b>. Press <b>NEXT STEP</b> to start, then once more for each step. Read the message and watch the signals table and the timing diagram.','Go through a full transfer: READY → SENDING → RECEIVED → SENDING off → RECEIVED off.','Press <b>MODE</b> to switch to AUTO and let several parts transfer by themselves.','Switch ON <b>Machine B is busy</b>. A waits; after 5 s a timeout alarm appears. Switch it OFF, then press <b>RESET</b>.','Switch ON <b>RECEIVED wire broken</b>. The part arrives, but A never hears "got it": a timeout at step 3. That alarm text tells you where to look.'],
+'s-a':['Press <b>PUT BOX ON CONVEYOR</b> (or click the box). Watch the signal travel ① → ⑤ and read the text below.','Press <b>REMOVE BOX</b>. Everything goes OFF.','Switch ON <b>Cut the sensor cable</b>, then put the box back. Where does the signal stop?','Repair the cable and switch ON <b>Lamp bulb blown</b>. Where does it stop now?'],
+'s-b':['AND is selected. Switch A and B ON / OFF. The lamp is ON only when <b>both</b> are ON. Your row lights in the truth table.','Choose <b>OR</b>. Now either switch is enough. Look at how the ladder changes: side by side.','Choose <b>NOT</b>. The lamp is ON when A is OFF.'],
+'s-c':['<b>Doorbell</b> mode is selected. <b>Hold START</b>: the fan turns. Let go: it stops.','Choose <b>LATCH</b>. <b>Tap START</b> once: the fan keeps turning. Look at the green path through the MOTOR memory contact.','Press <b>STOP</b>. The path breaks and the motor stops.'],
+'s-d':['SLOW speed is selected. Watch the ring: READ → THINK → WRITE.','<b>Hold the button</b> for 3 seconds. The PLC sees it at the next READ, and the lamp turns ON at the next WRITE.','<b>Tap very quickly</b> several times. Compare "Your taps" with "Taps the PLC noticed".','Choose <b>REAL SPEED</b> and try to beat it again. You can\'t!']};
+for(const [id,steps] of Object.entries(SOP)){const host=$(id);if(!host)continue;
+  const d=document.createElement('details');d.className='sop';d.open=true;
+  d.innerHTML='<summary>▸ HOW TO TEST (SOP)</summary><ol>'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+  if(id.startsWith('s-'))host.prepend(d);else{const lead=host.querySelector('p.lead');lead.after(d)}}
+/* ---------- motion time calculator ---------- */
+function rampT(v,a,j,s){return !s?v/a:(v>=a*a/j?v/a+a/j:2*Math.sqrt(v/j))}
+function rampD(v,a,j,s){return v*rampT(v,a,j,s)/2}
+function calcMove(){const V=+$('movV').value||1,A=+$('mAcc').value||1,D=+$('mDec').value||1,J=+$('mJerk').value||1,S=$('mS').checked,L=Math.abs(+$('cD').value||0);
+  let vp=V;if(rampD(V,A,J,S)+rampD(V,D,J,S)>L){let lo=0,hi=V;for(let i=0;i<50;i++){const m=(lo+hi)/2;(rampD(m,A,J,S)+rampD(m,D,J,S)>L)?hi=m:lo=m}vp=lo}
+  const ta=rampT(vp,A,J,S),td=rampT(vp,D,J,S),da=rampD(vp,A,J,S),dd=rampD(vp,D,J,S),tc=vp>0?(L-da-dd)/vp:0,tt=ta+td+Math.max(0,tc);
+  $('cTa').textContent=ta.toFixed(2);$('cTd').textContent=td.toFixed(2);$('cTt').textContent=tt.toFixed(2);$('cVp').textContent=vp.toFixed(1);
+  const f=x=>+x.toFixed(2);let h='';
+  if(!S)h+=`<b>Trapezoid</b> (no jerk limit): time to reach speed = speed ÷ accel = ${f(vp)} ÷ ${A} = <b>${f(ta)} s</b>. Time to stop = speed ÷ decel = ${f(vp)} ÷ ${D} = <b>${f(td)} s</b>.`;
+  else h+=`<b>S-curve</b>: time to reach speed = speed ÷ accel + accel ÷ jerk = ${f(vp)} ÷ ${A} + ${A} ÷ ${J} = <b>${f(ta)} s</b>. The extra <b>${f(A/J)} s</b> is the price of the smooth start.`+(vp<A*A/J?' (Here the speed is so low that the acceleration never reaches its limit, so time = 2 × √(speed ÷ jerk).)':'');
+  h+=`<br>Distance used: speeding up ${f(da)} mm + slowing down ${f(dd)} mm`+(tc>0.0001?` + cruising ${f(L-da-dd)} mm at ${f(vp)} mm/s for ${f(tc)} s.`:`. <span style="color:var(--amb)">The move is too short to reach ${V} mm/s: it peaks at ${f(vp)} mm/s and starts braking straight away.</span>`);
+  h+=`<br>Total = ${f(ta)} + ${tc>0.0001?f(tc)+' + ':''}${f(td)} = <b>${f(tt)} s</b>. Compare it with MOVE TIME after you run the same move (they should match).`;
+  $('cTxt').innerHTML=h}
+setInterval(calcMove,250);calcMove();
+
+/* ---------- planned point-to-point profile (same maths as the calculator) ---------- */
+function rampV(t,vp,a,j,s){if(t<=0)return 0;if(!s)return Math.min(vp,a*t);
+  if(vp>=a*a/j){const t1=a/j,T=vp/a+t1;if(t>=T)return vp;if(t<t1)return j*t*t/2;if(t<T-t1)return j*t1*t1/2+a*(t-t1);return vp-j*(T-t)*(T-t)/2}
+  const T=2*Math.sqrt(vp/j);if(t>=T)return vp;return t<T/2?j*t*t/2:vp-j*(T-t)*(T-t)/2}
+function makePlan(key,from,to,V,A,D,J,S){const L=Math.abs(to-from);let vp=V;
+  if(rampD(V,A,J,S)+rampD(V,D,J,S)>L){let lo=0,hi=V;for(let i=0;i<50;i++){const m=(lo+hi)/2;(rampD(m,A,J,S)+rampD(m,D,J,S)>L)?hi=m:lo=m}vp=lo}
+  const ta=rampT(vp,A,J,S),td=rampT(vp,D,J,S),tc=vp>0?Math.max(0,(L-rampD(vp,A,J,S)-rampD(vp,D,J,S))/vp):0;
+  return {key,dir:Math.sign(to-from)||1,vp,A,D,J,S,ta,tc,td,T:ta+tc+td,t:0}}
+function planV(P,t){if(t<P.ta)return rampV(t,P.vp,P.A,P.J,P.S);if(t<P.ta+P.tc)return P.vp;if(t<P.T)return rampV(P.T-t,P.vp,P.D,P.J,P.S);return 0}
+
+/* ---------- adjustable axis travel ---------- */
+function setTravel(){let v=Math.round(+$('mMax').value||200);v=Math.max(20,Math.min(5000,v));$('mMax').value=v;
+  if(v===MAX)return;
+  if(v<M.pos+1||(M.mode!=='idle'&&M.mode!=='jog'&&v<MAX)){$('mMax').value=MAX;mlog(`Travel not changed: the axis is at ${M.pos.toFixed(1)} mm${M.mode!=='idle'?' and moving':''}. Move it back below ${v} mm first.`,'e');return}
+  MAX=v;$('axMid').textContent=+(v/2).toFixed(1);$('axMax').textContent=v+' mm';$('absT').max=v;
+  mlog(`Axis travel set to 0 – ${v} mm (soft limits)`,'ok')}
+$('mMax').addEventListener('change',setTravel);
+</script>
+</body>
+</html>
