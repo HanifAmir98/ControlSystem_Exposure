@@ -160,12 +160,12 @@ const demo=(sim,lst,watch,eq)=>`<div class="demo"><div><span class="live">LIVE D
 /* ===== SLIDES (1:1 with the PowerPoint deck) ===== */
 const S=[
 {k:'title'},
-{t:'Agenda – Control System Exposure Day',s:'1-day exposure for Electrical R&D, Mechanical and Control',b:`<div style="max-width:900px;margin:10px auto">${tbl([['Block','Topic','Time'],['1','What Control Systems Does','1 h'],['2','PLC &amp; Signals + Demo 1','1.5 h'],['3','Motion &amp; Field Devices + Demo 2','1.5 h'],['4','Safety, Handshakes &amp; Commissioning + Demo 3','1.5 h'],['5','Kahoot quiz &amp; wrap-up','30 min'],['6','Breaks &amp; lunch','as scheduled']])}</div>`},
+{t:'Agenda – Control System Exposure Day',s:'1-day exposure for Electrical R&D, Mechanical and Control',b:`<div style="max-width:900px;margin:10px auto">${tbl([['Block','Topic','Time'],['1','What Control Systems Does','1 h'],['2','PLC &amp; Signals','1.5 h'],['3','Motion &amp; Field Devices','1.5 h'],['4','Safety, Handshakes &amp; Commissioning','1.5 h'],['5','Kahoot quiz &amp; wrap-up','30 min'],['6','Breaks &amp; lunch','as scheduled']])}</div>`},
 {k:'div',n:1,t:'What Control Systems Does'},
 {t:"Today's Goals",s:B1,b:`<div class="two"><div class="panel"><h3>By the end of today you will</h3><ol class="bul" style="font-size:18px">
-<li>Understand what the Control Systems team does in a project</li><li>Speak the basic language: PLC, I/O, sensors, actuators, motion</li><li>See where Control meets Electrical and Mechanical work</li><li>Watch three live demos and try them yourself in the simulator</li><li>Know who to ask – and what to hand over – on your next project</li></ol></div>
-<div class="panel" style="background:#fff;border:1px solid var(--line)"><h3>Four blocks, three live demos</h3><ol class="dl" style="margin-top:14px">${[['What Control Systems Does','Role, hand-offs, architecture'],['PLC &amp; Signals','Controller, I/O, wiring, networks · Demo 1'],['Motion &amp; Field Devices','Sensors, actuators, servo/stepper · Demo 2'],['Safety, Handshakes &amp; Commissioning','Safety, site interfaces · Demo 3']].map(x=>`<li style="font-size:17px;margin-bottom:14px"><b style="color:var(--navy)">${x[0]}</b><br><span style="color:var(--dim);font-size:15px">${x[1]}</span></li>`).join('')}</ol></div></div>
-${note('<b>Format</b> &nbsp; No laptop or software needed – the trainer demonstrates on a web simulator of the NX1P2 + stepper, and you can follow along on your phone')}`},
+<li>Understand what the Control Systems team does in a project</li><li>Speak the basic language: PLC, I/O, sensors, actuators, motion</li><li>See where Control meets Electrical and Mechanical work</li><li>Try each idea yourself in the simulator, right from the slide</li><li>Know who to ask – and what to hand over – on your next project</li></ol></div>
+<div class="panel" style="background:#fff;border:1px solid var(--line)"><h3>Four blocks, try as you learn</h3><ol class="dl" style="margin-top:14px">${[['What Control Systems Does','Role, hand-offs, architecture'],['PLC &amp; Signals','Controller, I/O, wiring, networks'],['Motion &amp; Field Devices','Sensors, actuators, servo/stepper'],['Safety, Handshakes &amp; Commissioning','Safety, site interfaces']].map(x=>`<li style="font-size:17px;margin-bottom:14px"><b style="color:var(--navy)">${x[0]}</b><br><span style="color:var(--dim);font-size:15px">${x[1]}</span></li>`).join('')}</ol></div></div>
+${note('<b>Format</b> &nbsp; No laptop or software needed. Tap <b>▶ Try it in the simulator</b> on a slide to test the idea on your phone.')}`},
 {t:'A Machine Works Like a Human Body',s:B1,b:`<p class="lead">Every automated machine has the same five building blocks – each department owns some of them</p>${cards(5,[
 {i:'160bdb81e9',t:'Brain',s:'Controller / PLC',l:['Control team','Runs the program']},{i:'1802143904',t:'Eyes &amp; Ears',s:'Sensors',l:['Mechanical mounts','Electrical wires']},
 {i:'786144e998',t:'Hands &amp; Feet',s:'Actuators',l:['Cylinders, motors, axes','Mechanical designs']},{i:'520084417b',t:'Face',s:'HMI',l:['Operator screen','Control team']},{i:'f5afdfb48d',t:'Nerves',s:'Wiring &amp; network',l:['Electrical design','24 VDC, EtherCAT']}])}`},
@@ -219,6 +219,21 @@ ${note('<b>Format</b> &nbsp; No laptop or software needed – the trainer demons
 {k:'end'}
 ];
 
+/* ===== animation helpers (SVG built-in animation; times are fractions 0..1 of the loop) ===== */
+const anA=(at,v,t,d,x='')=>`<animate attributeName="${at}" values="${v}" keyTimes="${t}" dur="${d}s" repeatCount="indefinite" ${x}/>`;
+/* move content: v="x,y;x,y", t="0;.5;1" */
+const anT=(s,v,t,d,type='translate')=>`<g>${s}<animateTransform attributeName="transform" type="${type}" values="${v}" keyTimes="${t}" dur="${d}s" repeatCount="indefinite"/></g>`;
+/* show content only between a and b */
+const anV=(s,a,b,d)=>{const v=[],t=[];if(a>0){v.push(0);t.push(0)}v.push(1);t.push(a);if(b<1){v.push(0);t.push(b)}
+  return `<g opacity="${a>0?0:1}">${s}${anA('opacity',v.join(';'),t.join(';'),d,'calcMode="discrete"')}</g>`};
+/* dot (or any content) travelling along points between a and b */
+const anD=(p,c,d,a=0,b=1,r=8,s)=>anV(`<g>${s||`<circle r="${r}" fill="${c}" stroke="#fff" stroke-width="2.5"/>`}<animateMotion path="M${p.map(q=>q.join(',')).join(' L')}" keyPoints="0;0;1;1" keyTimes="0;${a};${b};1" calcMode="linear" dur="${d}s" repeatCount="indefinite"/></g>`,a,b,d);
+/* highlight frame between a and b */
+const anG=(x,y,w,h,a,b,d,c='#F29D00',r=14)=>anV(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-width="5"/>`,a,b,d);
+/* axis whose carriage moves; v = list of positions */
+const axA=(w,v,t,d,top='')=>motor()+G(102,19,screw(w))+rc(100,58,w,6,'#c9cde6',{r:0})+anT(rc(102,2,54,46,'#00009C')+top,v.map(p=>p+',0').join(';'),t,d);
+/* cylinder that strokes; v = 0..1 list */
+const cyA=(v,t,d)=>{const m=v.map(p=>p*50+',0').join(';');return anT(rc(36,20,112,8,'#9aa0b8',{r:2})+rc(140,8,10,32,'#3a3f55',{r:2}),m,t,d)+rc(0,4,110,40,'#dfe2ef',{s:'#5f6485'})+anT(rc(28,6,12,36,'#00009C',{r:2}),m,t,d)};
 /* ===== ILLUSTRATIONS (inline SVG, drawn for this deck) ===== */
 const Q={n:'#00009C',a:'#F29D00',g:'#1E9E3A',r:'#D32F2F',d:'#5f6485',l:'#c9cde6',k:'#3a3f55',m:'#9aa0b8',t:'#E8EAF6',w:'#fff',i:'#1a1a2e',b:'#1f77d0'};
 const lbl=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||15}" fill="${o.c||Q.i}" text-anchor="${o.a||'middle'}" ${o.b?'font-weight="bold"':''}>${s}</text>`;
@@ -259,14 +274,19 @@ const photos=(h,a,mt=16)=>`<div style="display:grid;grid-template-columns:repeat
 const mini=(w,h,s)=>`<svg viewBox="0 0 ${w} ${h}" style="flex:1;min-height:0;width:100%" role="img">${s}</svg>`;
 const PICS={
 2:photos(215,[[mini(270,160,G(8,8,cab(),.9)+G(128,14,hmi(),.85)+G(20,128,conv(230),.95)+G(150,94,box())),'Block 1 – a machine and its parts'],['49beab5e21','Block 2 – the NX1P2 controller'],['52a97e5d18','Block 3 – servo (general reference)'],[mini(270,160,G(40,24,estop(),1.35)+G(180,14,tower('g'),1.15)),'Block 4 – safety and start-up']]),
-4:wide(122,G(60,22,plc())+ar(178,60,248,60)+lbl(213,48,'EtherCAT',{s:14})+G(256,13,drive())+ar(318,60,378,60)+G(386,32,axis(210,90),1)+pl('742,16 742,106',Q.l,2)+G(775,50,prox(1))+G(850,42,box())+ar(906,60,956,60)+G(965,8,tower('g'),.92)+G(1050,20,estop()),14),
-5:wide(225,
- G(60,30,cab(),1.15)+lbl(130,205,'Brain – PLC in the panel',{b:1,c:Q.n})
- +pl('200,60 320,60 320,40 960,40',Q.a,4)+lbl(600,30,'Nerves – wiring &amp; network',{b:1,c:'#a86400'})
- +G(330,140,conv(480))+G(430,104,box())+G(640,104,box())
- +pl('462,40 462,62',Q.a,4)+`<g transform="translate(472,62) rotate(90) scale(.6)">${prox(1)}</g>`+lbl(385,88,'Eyes – sensor',{b:1,c:Q.n})
- +pl('700,40 700,62',Q.a,4)+`<g transform="translate(722,46) rotate(90) scale(.42)">${cyl(1)}</g>`+lbl(800,95,'Hands – actuator',{b:1,c:Q.n})
- +pl('960,40 960,60',Q.a,4)+G(885,60,hmi())+lbl(960,190,'Face – HMI',{b:1,c:Q.n})+G(1080,55,tower('g'))),
+4:wide(122,G(60,22,plc())+ar(178,60,248,60)+lbl(213,48,'EtherCAT',{s:14})+G(256,13,drive())+ar(318,60,378,60)+G(386,32,axA(210,[4,150,150,4],'0;.45;.55;1',6))+pl('742,16 742,106',Q.l,2)+G(775,50,prox(1))+G(850,42,box())+ar(906,60,956,60)+G(965,8,tower('g'),.92)+G(1050,20,estop()),14),
+5:wide(228,
+ `<g id="a5brain">${rc(52,22,154,166,'none',{r:14})}</g>`+G(60,30,cab(),1.15)+lbl(130,210,'Brain – PLC in the panel',{b:1,c:Q.n})
+ +pl('200,60 320,60 320,40 960,40 960,60',Q.a,4)+pl('466,40 466,62',Q.a,4)+pl('700,40 700,46',Q.a,4)+lbl(585,28,'Nerves – wiring &amp; network',{b:1,c:'#a86400'})
+ +G(330,140,conv(480))+`<line id="a5belt" x1="340" y1="142" x2="800" y2="142" stroke="${Q.a}" stroke-width="3" stroke-dasharray="10 16"/>`
+ +`<line id="a5beam" x1="466" y1="102" x2="466" y2="138" stroke="${Q.r}" stroke-width="3" stroke-dasharray="4 4"/>`
+ +`<g id="a5box">${box()}<g id="a5ok" opacity="0">${G(10,6,tick(),.66)}</g></g>`
+ +`<g transform="translate(472,62) rotate(90) scale(.6)">${prox(0)}</g><circle id="a5led" cx="466" cy="69" r="4" fill="#fff"/>`+lbl(388,92,'Eyes – sensor',{b:1,c:Q.n})
+ +`<g id="a5rod">${rc(696,60,8,18,Q.m,{r:1})}${rc(684,76,32,6,Q.k,{r:2})}</g>`+rc(685,44,30,30,'#dfe2ef',{s:Q.d})+rc(688,50,24,6,Q.n,{r:1})+lbl(796,80,'Hands – actuator',{b:1,c:Q.n})
+ +G(885,60,hmi())+rc(925,127,96,18,Q.t,{r:3})+`<text id="a5cnt" x="973" y="141" font-size="14" font-weight="bold" text-anchor="middle" fill="${Q.n}">Parts: 0</text>`+lbl(960,182,'Face – HMI',{b:1,c:Q.n})
+ +G(1080,30,tower('g'))+`<circle id="a5dot" r="9" fill="${Q.g}" stroke="#fff" stroke-width="3" opacity="0"/>`
+ +`<text id="a5cap" x="570" y="214" font-size="17" font-weight="bold" text-anchor="middle" fill="${Q.i}">A box arrives on the conveyor</text>`
+ +`<g id="a5btn" role="button" aria-label="Pause or play the animation" style="cursor:pointer">${rc(1040,186,114,32,Q.n,{r:16})}<text id="a5bt" x="1097" y="207" font-size="15" font-weight="bold" text-anchor="middle" fill="#fff">❚❚ Pause</text></g>`),
 6:scenes(182,205,[
  [G(48,30,doc()),'Spec'],[bx(41,24,100,34,'Step 1','',Q.n)+ar(91,58,91,78)+bx(41,78,100,34,'Step 2','',Q.a)+ar(91,112,91,132)+bx(41,132,100,34,'Step 3','',Q.g),'Sequence'],
  [G(12,30,cab(),.72)+G(104,46,axis(70,10),.42)+G(106,92,cyl(0),.45),'Drawings'],[G(11,45,laptop(ladder())),'PLC code'],
@@ -324,12 +344,12 @@ const PICS={
  [G(24,30,tower('r'))+G(82,38,hmi(1),1.1),'Stopped until someone acts'],
  [[['Fix',Q.r],['Reset',Q.a],['Home',Q.n],['Restart',Q.g]].map((s,i)=>bx(i%2?150:28,i>1?104:34,100,44,s[0],'',s[1])).join('')+ar(130,56,148,56,Q.d,3)+pl('200,80 200,91 78,91',Q.d,3)+ar(78,91,78,102,Q.d,3)+ar(130,126,148,126,Q.d,3),'Always in this order']]),
 35:wide(240,
- rc(70,36,320,60,Q.t,{r:10,s:Q.n})+lbl(230,73,'Our module',{b:1,c:Q.n,s:19})+G(70,150,conv(490))+rc(778,36,320,60,'#FFF3D6',{r:10,s:Q.a})+lbl(938,73,'Customer line',{b:1,c:'#a86400',s:19})+G(608,150,conv(490))
+ rc(70,36,320,60,Q.t,{r:10,s:Q.n})+lbl(230,73,'Our module',{b:1,c:Q.n,s:19})+G(61,150,conv(520)+ci(507,9,5,Q.m))+rc(778,36,320,60,'#FFF3D6',{r:10,s:Q.a})+lbl(938,73,'Customer line',{b:1,c:'#a86400',s:19})+G(587,150,conv(520)+ci(507,9,5,Q.m))
  +ar(395,52,773,52,Q.n)+lbl(584,42,'"Tray ready"',{b:1,c:Q.n})+ar(773,82,395,82,Q.a)+lbl(584,104,'"Ready to receive"',{b:1,c:'#a86400'})
- +G(150,114,box())+G(400,114,box())+ar(455,132,700,132,Q.g)+G(810,114,box())+lbl(584,222,'Same transfer height and position on both sides',{c:Q.d})),
+ +anT(G(0,114,box()),'90,0;532,0;532,0;930,0;930,0','0;.25;.55;.85;1',9)+anD([[400,52],[765,52]],Q.g,9,.27,.38)+anD([[765,82],[400,82]],Q.g,9,.41,.52)+lbl(584,222,'Same transfer height and position on both sides',{c:Q.d})),
 36:wide(222,
- rc(30,12,330,12,Q.k)+rc(140,24,110,40,Q.n)+lbl(195,50,'Vehicle',{c:'#fff',b:1})+pl('165,64 165,96',Q.d,3)+pl('225,64 225,96',Q.d,3)+rc(155,96,80,46,Q.a)+lbl(195,125,'carrier',{c:'#fff',b:1})+ar(260,90,260,145,Q.g)+rc(100,160,190,46,Q.t,{s:Q.n})+lbl(195,189,'Load port',{b:1,c:Q.n})
- +[['TR_REQ',Q.n,560,880],['READY',Q.a,620,1060],['BUSY',Q.n,680,880],['COMPT',Q.n,900,1100]].map((s,i)=>{const y=52+i*46;return lbl(420,y,s[0],{a:'start',b:1,c:s[1]})+pl(`510,${y} ${s[2]},${y} ${s[2]},${y-24} ${s[3]},${y-24} ${s[3]},${y} 1140,${y}`,s[1],4)}).join('')+lbl(825,212,'simplified timing, not to scale',{c:Q.d,s:14})),
+ rc(30,12,330,12,Q.k)+rc(140,24,110,40,Q.n)+lbl(195,50,'Vehicle',{c:'#fff',b:1})+anT(rc(155,72,80,46,Q.a)+lbl(195,101,'carrier',{c:'#fff',b:1})+pl('165,72 165,64',Q.d,3)+pl('225,72 225,64',Q.d,3),'0,0;0,0;0,42;0,42','0;.27;.56;1',10)+pl('510,14 510,196',Q.r,3).replace('/>',`>${anA('points','510,14 510,196;1140,14 1140,196','0;1',10)}</polyline>`)+['TR_REQ: may I start?','READY: yes, go ahead','BUSY: lowering the carrier','COMPT: finished'].map((t,i)=>anV(lbl(640,212,t,{b:1,c:Q.r}),[.08,.175,.27,.62][i],[.175,.27,.6,1][i],10)).join('')+ar(260,90,260,145,Q.g)+rc(100,160,190,46,Q.t,{s:Q.n})+lbl(195,189,'Load port',{b:1,c:Q.n})
+ +[['TR_REQ',Q.n,560,880],['READY',Q.a,620,1060],['BUSY',Q.n,680,880],['COMPT',Q.n,900,1100]].map((s,i)=>{const y=52+i*46;return lbl(420,y,s[0],{a:'start',b:1,c:s[1]})+pl(`510,${y} ${s[2]},${y} ${s[2]},${y-24} ${s[3]},${y-24} ${s[3]},${y} 1140,${y}`,s[1],4)}).join('')+lbl(1010,212,'simplified timing, not to scale',{c:Q.d,s:14})),
 37:scenes(219,225,[
  [G(20,34,meter())+G(108,38,cab(),.8),'Power OFF'],
  [G(22,40,plc(),1.2)+[0,1,2,3].map(i=>ci(50+i*36,160,10,i<3?Q.g:'#ddd',{s:Q.d})).join('')+lbl(180,166,'?',{b:1,c:Q.r,s:22}),'Check every point'],
@@ -348,11 +368,102 @@ const PICS={
 42:`<div style="text-align:center"><svg class="pic" viewBox="0 0 420 200" style="height:200px;margin-top:6px" role="img">${rc(20,10,380,180,Q.k,{r:22})}${rc(42,24,336,152,'#fff',{r:8})}${lbl(210,50,'Which one is an input?',{b:1,s:17,c:Q.n})}${[['A  Sensor',Q.g],['B  Lamp',Q.a],['C  Motor',Q.n],['D  Valve','#7B4DD6']].map((x,i)=>rc(54+(i%2)*160,66+(i>1?52:0),152,44,x[1],{r:8})+lbl(130+(i%2)*160,94+(i>1?52:0),x[0],{c:'#fff',b:1,s:17})).join('')}</svg></div>`
 };
 Object.entries(PICS).forEach(([n,h])=>{const s=S[n-1],i=s.b.lastIndexOf('<div class="note">');s.b=i<0?s.b+h:s.b.slice(0,i)+h+s.b.slice(i)});
+/* ===== AUDIT: clearer pictures for slides whose old diagram was small or missing the idea ===== */
+{const figRe=id=>new RegExp('<div style="height:\\d+px;display:flex;flex-direction:column"><img class="fig"[^>]*img/'+id+'\\.png"[^>]*>(<div class="cap">.*?</div>)?</div>');
+const swap=(n,id,h)=>{const s=S[n-1],b=s.b;s.b=b.replace(figRe(id),()=>h);if(s.b===b)console.error('no match on slide '+n)};
+const grow=(n,h)=>{const s=S[n-1];s.b=s.b.replace(/<div style="height:\d+px;display:flex/g,'<div style="height:'+h+'px;display:flex')};
+const svg=(w,h,s,mt=0)=>`<svg class="pic" viewBox="0 0 ${w} ${h}" style="display:block;width:100%;height:${h}px;margin-top:${mt}px" role="img">${rc(0,0,w,h,'#fff',{r:18})}${s}</svg>`;
+grow(8,335);grow(15,235);
+{const s=S[14],use=(col,bg,l)=>`<div style="background:${bg};border-left:5px solid ${col};border-radius:10px;padding:8px 14px;margin-top:10px;font-size:16px;line-height:1.4"><b style="color:${col}">Usually used when</b><ul style="margin:2px 0 0;padding-left:18px;font-size:16px;line-height:1.4">${l.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;
+const u=[use(Q.n,'#E8EAF6',['New machines, and most European or US customers','You want a safer fault: signal wire touching 0 V reads <b>OFF</b>']),use('#a86400','#FFF3D6',['Older Japanese-style machines already wired for NPN','Spare parts: replacing an NPN sensor. Wire touching 0 V reads <b>ON</b>'])];
+let k=0;
+s.b=s.b.replace(/(<img class="fig"[^>]*>)<\/div>/g,(m)=>m+u[k++]);if(k!==2)console.error('slide 15 boxes',k);
+const q=s.b.lastIndexOf('<div class="two"');s.b=s.b.slice(0,q)+'<div style="margin-top:12px;font-size:16px;line-height:1.45"><b style="color:#1E9E3A">How to choose:</b> match what the PLC input wiring and the customer already use. Sensors sharing one COM must all be the same type.<br><b style="color:#D32F2F">Mismatch symptom:</b> sensor LED ON but PLC input LED stays OFF. &nbsp; <b style="color:#00009C">Our NX1P2-9024DT outputs are NPN:</b> load goes between +24 V and the output.</div>'}
+/* 17: the words, as pictures */
+S[16].b+=scenes(278,152,[
+ [G(20,26,axis(120,30),.72)+rc(208,24,46,72,'#FFF3D6',{s:'#d9a400',sw:4})+ci(246,60,4,Q.r)+lbl(231,114,'door shut',{s:14,b:1}),'Interlock: only if safe'],
+ [['Air on','Door shut','Homed'].map((t,i)=>G(24,20+i*32,tick(),.7)+lbl(58,38+i*32,t,{a:'start'})).join('')+ar(145,64,172,64)+rc(178,44,80,40,Q.g,{r:8})+lbl(218,70,'START',{c:'#fff',b:1}),'Permissive: ready to start'],
+ [['100','200','300'].map((t,i)=>rc(20+i*84,42,64,44,i===1?Q.a:Q.t,{r:10,s:i===1?0:Q.l})+lbl(52+i*84,70,t,{b:1,s:18,c:i===1?'#fff':Q.d})+(i<2?ar(86+i*84,64,102+i*84,64,Q.d,2):'')).join('')+lbl(136,30,'now here',{b:1,c:'#a86400',s:14}),'Step: where it is'],
+ [G(34,10,tower('r'),.88)+G(92,18,hmi(1),.95),'Alarm: stays until reset']],14);
+/* 16: three networks */
+{const dev=(x,y,t,f=Q.k)=>rc(x,y,74,40,f,{r:8})+lbl(x+37,y+26,t,{c:'#fff',b:1,s:14});
+swap(16,'16534dc454',scenes(377,300,[
+ [lbl(188,32,'Modbus',{b:1,s:19,c:Q.n})+G(24,62,plc(),.9)+pl('74,134 74,175 345,175',Q.d,5)+[135,215,295].map((x,i)=>pl(`${x},175 ${x},196`,Q.d,4)+dev(x-37,196,['Meter','Temp','Scale'][i])).join('')+rc(150,66,196,40,Q.t,{r:14,s:Q.n})+lbl(248,92,'"Meter 1, your value?"',{b:1,s:15,c:Q.n})+lbl(248,132,'then meter 2, then 3 …',{c:Q.d}),'Asks one device at a time'],
+ [lbl(188,32,'EtherNet/IP',{b:1,s:19,c:Q.n})+[[60,78],[317,78],[60,230],[317,230]].map(p=>pl(`${p[0]},${p[1]} 188,154`,Q.a,5)).join('')+rc(138,132,100,44,Q.a,{r:8})+lbl(188,160,'Switch',{c:'#fff',b:1,s:17})+dev(23,58,'PLC',Q.n)+dev(280,58,'HMI')+dev(23,210,'PC')+dev(280,210,'PLC 2',Q.n),'Everyone meets at the switch'],
+ [lbl(188,32,'EtherCAT',{b:1,s:19,c:Q.n})+G(16,120,plc(),.78)+pl('102,150 350,150',Q.a,6)+[132,208,284].map(x=>G(x,104,drive(),.92)).join('')+G(108,58,rc(0,0,70,30,Q.g,{r:8})+rc(76,0,40,30,Q.g,{r:6})+rc(122,0,40,30,Q.g,{r:6})+[14,54,96,142].map(x=>ci(x,32,5,Q.k)).join('')+lbl(35,20,'data',{c:'#fff',b:1})+ar(172,16,218,16,Q.g))+lbl(188,226,'Every drive takes and leaves',{c:Q.d})+lbl(188,246,'its data as the train goes by',{c:Q.d}),'One fast train past every drive']],0));}
+/* 24: servo checks itself, stepper trusts its step count */
+const lane=(y,name,col,servo)=>lbl(20,y+24,name,{a:'start',b:1,s:18,c:col})+G(24,y+36,drive(),.88)+ar(76,y+70,120,y+70,Q.a)+pl(`382,${y+36} 382,${y+112}`,Q.g,3,{da:'6 5'})+lbl(382,y+30,'target',{b:1,s:14,c:Q.g})+G(126,y+42,axA(210,servo?[5,127,127]:[5,85,85],'0;.55;1',6))+(servo?anD([[136,y+86],[136,y+130],[46,y+130],[46,y+124]],Q.g,6,.05,.3)+anD([[136,y+86],[136,y+130],[46,y+130],[46,y+124]],Q.g,6,.35,.6):'')+(servo?'':rc(126,y+50,20,34,Q.k,{r:3}))
+ +(servo?pl(`136,${y+86} 136,${y+130} 46,${y+130}`,Q.g,4)+ar(46,y+130,46,y+122,Q.g,4)+lbl(150,y+136,'encoder feedback: "I am at 100 mm"',{a:'start',b:1,c:Q.g}):lbl(150,y+130,'no feedback: it only counts the steps sent',{a:'start',b:1,c:'#a86400'}))
+ +lbl(462,y+56,servo?'If something blocks it:':'If something blocks it:',{a:'start',c:Q.d})+G(462,y+66,servo?tick():`${ci(18,18,18,Q.a)}${lbl(18,25,'?',{c:'#fff',b:1,s:20})}`)+lbl(508,y+82,servo?'it notices the error':'it may lose steps',{a:'start',b:1})+lbl(508,y+102,servo?'and raises an alarm':'without telling you',{a:'start',b:1});
+swap(24,'8bdcfc16e4',svg(844,300,lane(2,'Servo',Q.n,1)+pl('16,150 828,150',Q.l,2)+lane(150,'Stepper (open loop)','#a86400',0)));
+/* 25: homing in three pictures */
+const hs=(p,extra)=>G(30,38,axis(230,p),.95)+rc(149,98,16,14,Q.a,{r:3})+extra;
+S[24].b+=scenes(377,150,[
+ [hs(150,lbl(295,30,'position = ?',{b:1,c:Q.r})+lbl(157,128,'',{})),'1 · Power-up: position unknown'],
+ [hs(80,ar(200,30,150,30,Q.n)+lbl(206,35,'slowly',{a:'start',b:1,c:Q.n})),'2 · Move to the home sensor'],
+ [hs(5,lbl(157,30,'0 mm',{b:1,c:Q.g,s:18})+G(200,8,tick(),.8)),'3 · Zero set, now it can position']],8);
+/* 26: what a wrong lead does */
+const ruler=(y,len,ok)=>rc(20,y,420,14,Q.l,{r:3})+[0,25,50,75,100].map(v=>pl(`${20+v*4},${y+14} ${20+v*4},${y+22}`,Q.d,2)+lbl(20+v*4+(v?0:6),y+38,v,{s:14,c:Q.d})).join('')+rc(20,y,len*4,14,ok?Q.g:Q.r,{r:3}).replace('/>',`>${anA('width',`0;${len*4};${len*4}`,'0;.6;1',5)}</rect>`)+anT(rc(8,y-14,24,30,Q.n,{r:4}),`0,0;${len*4},0;${len*4},0`,'0;.6;1',5)+anV(G(452,y-10,ok?tick():cross()),.6,1,5)+lbl(516,y+14,len+' mm',{a:'start',b:1,s:16,c:ok?Q.g:Q.r}).replace('x="516"','x="496"');
+{const s=S[25],b=s.b;s.b=b.replace(/<ul class="bul" style="margin-top:20px">.*?<\/ul>/s,u=>'<div>'+u.replace('margin-top:20px','margin-top:0')+svg(571,262,lbl(20,30,'The program says: move 100 mm',{a:'start',b:1,s:17,c:Q.n})+lbl(20,64,'Setting 10 mm/rev, real screw 10 mm/rev',{a:'start'})+ruler(88,100,1)+lbl(20,170,'Setting 10 mm/rev, real screw 5 mm/rev',{a:'start'})+ruler(196,50,0),20)+'</div>');if(s.b===b)console.error('no match on slide 26')}
+/* 28: loose against stiff mechanics */
+S[27].b+=scenes(575,138,[
+ [G(40,32,motor())+pl('142,57 150,44 158,70 166,44 174,57',Q.r,4)+`<g transform="rotate(5 180 57)">${G(180,51,screw(190))}</g>`+pl('220,34 235,26 250,34 265,26 280,34',Q.r,3)+pl('220,94 235,86 250,94 265,86 280,94',Q.r,3)+G(400,38,cross())+lbl(446,53,'shakes,',{a:'start',b:1})+lbl(446,73,'must run slower',{a:'start',b:1}),'Loose coupling, misaligned screw'],
+ [G(40,32,motor())+rc(142,43,36,28,Q.a,{r:5})+G(178,51,screw(190))+rc(250,32,54,48,Q.n)+rc(178,86,190,6,Q.l,{r:0})+G(400,38,tick())+lbl(446,53,'smooth,',{a:'start',b:1})+lbl(446,73,'fast to tune',{a:'start',b:1}),'Stiff coupling, aligned guides']],12);
+/* 33: the chain in three situations */
+const con=(y,st)=>st===1?pl(`100,${y} 215,${y}`,Q.g,5):st===0?pl(`100,${y} 140,${y}`,Q.d,5)+pl(`140,${y} 168,${y-15}`,Q.d,5)+pl(`174,${y} 215,${y}`,Q.d,5):pl(`100,${y} 143,${y} 150,${y-7}`,Q.r,5)+pl(`168,${y+7} 175,${y} 215,${y}`,Q.r,5);
+const sc=(a,b,pressed,ok)=>G(18,52,estop())+(pressed?ar(58,12,58,46,Q.r):'')+con(76,a)+con(112,b)+lbl(158,50,a===2?'broken wire':'2 channels',{b:1,s:14,c:a===2?Q.r:Q.d})+rc(217,52,142,82,'#F5C400',{r:10})+lbl(288,86,'Safety relay',{b:1,s:17})+rc(240,98,96,24,ok?Q.g:Q.r,{r:12})+lbl(288,115,ok?'OK':'STOP',{c:'#fff',b:1})
+ +(ok?ar(288,136,288,186,Q.g):pl('288,136 288,150',Q.r,4)+G(274,150,cross(),.8))+G(240,192,motor())+lbl(118,212,ok?'Motor may run':'No torque',{b:1,s:18,c:ok?Q.g:Q.r})+lbl(118,234,ok?'both channels closed':'STO is active',{c:Q.d,s:14});
+swap(33,'ce44fff2ca',scenes(377,310,[[sc(1,1,0,1),'1 · Normal'],[sc(0,0,1,0),'2 · E-Stop pressed'],[sc(2,1,0,0),'3 · One broken wire also stops it']],4));
+/* 38: follow the signal, one check at a time */
+const led=(x,y)=>ci(x,y,7,Q.g,{s:'#bfe8c8',sw:4});
+const row=(y,name,col,a)=>lbl(20,y+58,name,{a:'start',b:1,s:19,c:col})+lbl(20,y+80,'side',{a:'start',c:Q.d})+a.map((q,i)=>{const x=118+i*208;return rc(x,y,176,150,'#F6F7FF',{r:14,s:Q.l})+ci(x+4,y+4,14,col)+lbl(x+4,y+9,i+1,{c:'#fff',b:1})+G(x+88,y+48,q[0])+lbl(x+88,y+114,q[1],{b:1,c:Q.n})+lbl(x+88,y+136,q[2],{c:Q.d})+(i<4?ar(x+178,y+75,x+206,y+75,Q.a,3):'')}).join('');
+const vari=`${rc(-62,-18,124,40,'#fff',{r:8,s:Q.n})}${lbl(0,8,'TRUE',{b:1,s:18,c:Q.g})}`;
+swap(38,'8d568d5198',svg(1168,344,row(16,'Input',Q.n,[
+  [G(-34,-12,prox(1))+led(-22,28)+lbl(14,34,'24 V',{b:1}),'Sensor power','LED on?'],[G(-74,-10,prox(1))+G(16,-18,box()),'Sensor sees part','target LED on?'],
+  [pl('-70,0 -30,0 -10,14 14,-12 30,0',Q.b,5)+rc(30,-20,36,42,Q.m,{r:4})+ci(48,-8,6,'#fff')+ci(48,11,6,'#fff'),'Cable, terminal','tight, right wire?'],[G(-46,-34,plc(),.85)+led(52,-24),'PLC input LED','on?'],[vari,'Variable in PLC','Watch Tab TRUE?']])
+ +row(182,'Output',Q.g,[[vari,'Variable in PLC','logic allows it?'],[G(-46,-34,plc(),.85)+led(52,24),'PLC output LED','on?'],[rc(-50,-18,42,40,Q.n)+rc(-8,-18,56,40,Q.t,{s:Q.n})+led(-29,2),'Valve coil LED','24 V at the valve?'],
+  [ci(0,0,34,'#fff',{s:Q.k,sw:5})+pl('0,0 17,-17',Q.r,4)+lbl(0,25,'bar',{s:14}),'Air supply','pressure, valve open?'],[G(-74,-20,cyl(1),.75),'Cylinder moves','jammed? sensor on?']])));
+}
 /* pictures on the block divider slides */
 const DIVP={1:`<svg viewBox="0 0 300 250" width="100%">${G(20,20,cab(),1)}${G(160,30,hmi(),.85)}${G(20,180,conv(260))}${G(90,144,box())}${G(200,144,box())}</svg>`,
 2:'<img src="img/49beab5e21.png" style="width:100%" alt="Omron NX1P2 controller">',3:'<img src="img/52a97e5d18.png" style="height:270px;display:block;margin:auto" alt="Servo drive and motor"><div class="cap">Servo – general reference</div>',
 4:`<svg viewBox="0 0 300 230" width="100%">${G(30,55,estop(),1.6)}${G(200,30,tower('g'),1.6)}</svg>`};
 
+/* ===== slide 5 animation: runs only while slide 5 is on screen ===== */
+requestAnimationFrame(()=>{
+  const e=id=>document.getElementById(id),sl=e('a5box').closest('.slide'),cards=[...sl.querySelectorAll('.card')];
+  const [BRAIN,EYES,HANDS,FACE,NERVES]=[0,1,2,3,4];
+  cards.forEach(c=>c.style.transition='transform .3s,outline-color .3s');
+  // length (s), card to light up, caption
+  const ST=[[1.8,-1,'A box arrives on the conveyor'],[1.6,EYES,'Eyes: the sensor sees the box'],[1.6,NERVES,'Nerves: the signal travels to the PLC'],[1.8,BRAIN,'Brain: the PLC decides what to do'],
+    [1.8,NERVES,'Nerves: the command goes to the actuator'],[2.0,HANDS,'Hands: the actuator presses the box'],[2.0,FACE,'Face: the HMI shows the new count'],[1.8,-1,'Done. Ready for the next box']];
+  const TOT=ST.reduce((a,s)=>a+s[0],0);
+  const IN=[[466,62],[466,40],[320,40],[320,60],[200,60]],OUT=[[200,60],[320,60],[320,40],[700,40],[700,50]],HM=[[700,50],[700,40],[960,40],[960,62]];
+  const along=(p,u)=>{const d=p.slice(1).map((q,i)=>Math.hypot(q[0]-p[i][0],q[1]-p[i][1]));let r=u*d.reduce((a,b)=>a+b,0);for(let i=0;i<d.length;i++){if(r<=d[i]){const k=r/d[i];return[p[i][0]+(p[i+1][0]-p[i][0])*k,p[i][1]+(p[i+1][1]-p[i][1])*k]}r-=d[i]}return p[p.length-1]};
+  const ez=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
+  let t=0,last=0,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,was=false,cnt=0,px=340,belt=0,cur5=-2;
+  const label=()=>e('a5bt').textContent=play?'❚❚ Pause':'▶ Play';label();
+  e('a5btn').addEventListener('click',ev=>{ev.stopPropagation();play=!play;label()});
+  function draw(){let s=0,r=t;while(s<ST.length-1&&r>=ST[s][0]){r-=ST[s][0];s++}const u=Math.min(1,r/ST[s][0]);
+    const x=s===0?340+104*ez(u):s<4?444:s===4?444+234*ez(u):s<7?678:678+88*ez(u);
+    if(x>px)belt-=x-px;px=x;e('a5belt').setAttribute('stroke-dashoffset',belt);
+    const box5=e('a5box');box5.setAttribute('transform',`translate(${x},104)`);box5.setAttribute('opacity',s===0?Math.min(1,u*5):s===7?Math.min(1,(1-u)*5):1);
+    const see=(x>424&&x<464)&&s<5;e('a5led').setAttribute('fill',see?'#F29D00':'#fff');e('a5beam').setAttribute('y2',see?103:138);e('a5beam').setAttribute('opacity',see?0:.7);
+    const ext=s===5?(u<.35?u/.35:u<.6?1:(1-u)/.4):0;e('a5rod').setAttribute('transform',`translate(0,${22*ext})`);
+    e('a5ok').setAttribute('opacity',s>5||(s===5&&u>.4)?1:0);
+    const path=s===2?IN:s===4?OUT:s===6&&u<.5?HM:null,dot=e('a5dot');
+    if(path){const p=along(path,s===6?u*2:u);dot.setAttribute('cx',p[0]);dot.setAttribute('cy',p[1])}dot.setAttribute('opacity',path?1:0);
+    const n=cnt+(s>6||(s===6&&u>=.5)?1:0);e('a5cnt').textContent='Parts: '+n;
+    const g=e('a5brain').firstElementChild;g.setAttribute('fill',s===3?'#FFE9B8':'none');g.setAttribute('stroke',s===3?'#F29D00':'none');g.setAttribute('stroke-width',s===3?3+2*Math.sin(u*18):0);
+    if(s!==cur5){cur5=s;e('a5cap').textContent=ST[s][2];cards.forEach((c,i)=>{const on=i===ST[s][1];c.style.transform=on?'translateY(-6px)':'';c.style.outline='4px solid '+(on?'#F29D00':'transparent')})}}
+  function tick5(now){const on=sl.classList.contains('on');
+    if(on){if(!was){t=0;cnt=0;px=340;cur5=-2;last=now}
+      const dt=Math.min(.05,(now-last)/1000);last=now;if(play){t+=dt;if(t>=TOT){t-=TOT;cnt++;px=340}}draw()}
+    was=on;requestAnimationFrame(tick5)}
+  requestAnimationFrame(tick5)});
+
+/* live demo slides removed: the Try it buttons cover them */
+S.forEach((s,i)=>s.o=i+1);for(let i=S.length-1;i>=0;i--)if(S[i].demo)S.splice(i,1);
 /* ===== engine ===== */
 const st=document.getElementById('stage');
 S.forEach((s,i)=>{const e=document.createElement('section');e.className='slide';let h='';
@@ -389,7 +500,7 @@ let tx=0;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true}
 const HAS_NOTES=Object.keys(NOTES).length>0;
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmtNotes(t){if(!t)return '<p style="color:#888">No notes for this slide.</p>';
-  return esc(t).split(/\n(?=(?:KEY|SAY|BACKGROUND|Q&amp;A|NEXT|TIME|DEMO):)/).map(b=>{const m=b.match(/^(KEY|SAY|BACKGROUND|Q&amp;A|NEXT|TIME|DEMO):\s*([\s\S]*)/);
+  return esc(t).split(/\n(?=(?:KEY|SAY|BACKGROUND|Q&amp;A|NEXT|TIME|TRY IT):)/).map(b=>{const m=b.match(/^(KEY|SAY|BACKGROUND|Q&amp;A|NEXT|TIME|TRY IT):\s*([\s\S]*)/);
     if(!m)return '<p>'+b.replace(/\n/g,'<br>')+'</p>';const body=m[2].trim().replace(/\n/g,'<br>').replace(/(^|<br>)(Q:)/g,'$1<b>$2</b>').replace(/(^|<br>)(A:)/g,'$1<b>$2</b>');
     return m[1]==='KEY'?`<div class="key">${body}</div>`:`<h4>${m[1]}</h4><div>${body}</div>`}).join('')}
 let pw=null,t0=Date.now();
@@ -403,6 +514,165 @@ setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),t=`⏱ ${Math.floor(s/
   const a=document.getElementById('tmr');if(a)a.textContent=t;if(pw&&!pw.closed){const c=pw.document.getElementById('clk');if(c)c.textContent=t}},1000);
 window.go=go;Object.defineProperty(window,'cur',{get:()=>cur});
 go((parseInt(location.hash.slice(1))||1)-1);
+
+/* ===== ANIMATIONS: applied after the slides are drawn. If one fails, the still picture stays. ===== */
+{
+const slide=n=>document.querySelectorAll('.slide')[S.findIndex(s=>s.o===n)]; /* n = original slide number */
+const pic=(n,k)=>slide(n).querySelectorAll('svg.pic')[k];
+const safe=(n,f)=>{try{f()}catch(err){console.error('animation on slide '+n,err)}};
+/* add on top of a picture */
+const add=(n,k,s)=>safe(n,()=>{pic(n,k).insertAdjacentHTML('beforeend',s)});
+/* replace a small scene but keep its caption */
+const set=(n,k,s)=>safe(n,()=>{const p=pic(n,k),t=[...p.children].filter(c=>c.tagName==='text').pop();p.innerHTML=s+(t?t.outerHTML:'')});
+/* put moving things on top of a deck image */
+const over=(n,id,w,h,s)=>safe(n,()=>{const im=slide(n).querySelector(`img.fig[src*="${id}"]`);
+  im.outerHTML=`<svg class="fig pic2" viewBox="0 0 ${w} ${h}" style="flex:1;min-height:0;width:100%" role="img"><image href="${im.getAttribute('src')}" width="${w}" height="${h}"/>${s}</svg>`});
+const blink=(s,d=1)=>anV(s,.5,1,d);
+const pale={r:'#f8dada',a:'#fdeccf',g:'#dcefdf'};
+
+/* 6 project steps, one after another */
+for(let i=0;i<6;i++)add(6,i,anG(4,4,174,197,i/6,(i+1)/6,9,Q.a,16));
+
+/* 7 hand-offs */
+{const d=8,dc=G(-13,-17,doc(),.31),leg=(x1,x2,y,a,b)=>anD([[x1,y],[x2,y]],0,d,a,b,0,dc);
+add(7,0,leg(195,460,85,.02,.36)+leg(970,705,85,.02,.36)+anG(492,47,181,133,.36,.55,d)+leg(465,200,140,.55,.9)+leg(705,965,140,.55,.9))}
+
+/* 8 centralised / distributed */
+{const k=1040/338,q=a=>a.map(p=>[p[0]*k,p[1]*k]);
+over(8,'3997bc58f4',1040,800,[[49,32],[166,26],[283,32],[296,120],[291,208],[166,220],[42,208],[42,120]].map((p,i)=>anD(q([p,[169,130]]),Q.a,4,i*.08,i*.08+.4,15)).join(''));
+over(8,'d3e47ab989',1040,800,[[90,218,130],[130,234,130],[170,218,130],[220,218,260],[260,234,260],[300,218,260]].map((p,i)=>anD(q([[p[0],p[1]],[p[2],154],[p[2],133],[60,133]]),Q.g,4,i*.09,i*.09+.5,15)).join(''))}
+
+/* 10 mechanical data */
+set(10,1,G(30,60,axA(200,[5,140,140,5,5],'0;.35;.5;.85;1',6))+G(70,140,cyA([0,0,1,1,0,0],'0;.35;.5;.7;.85;1',6),1.1));
+
+/* 13 scan cycle, slowed down */
+{const d=9;add(13,0,rc(975,38,122,112,'#fff')+ci(1035,100,34,'#e9ebf5',{s:Q.m,sw:4})+rc(1020,132,30,18,Q.m)
+ +anV(ci(1035,100,34,'#FFD54A',{s:Q.a,sw:4})+[[-50,-20],[-36,-42],[0,-52],[36,-42],[50,-20]].map(p=>pl(`${1035+p[0]*.85},${100+p[1]*.85} ${1035+p[0]*1.1},${100+p[1]*1.1}`,Q.a,4)).join(''),.76,1,d)
+ +anD([[205,108],[290,108]],Q.g,d,.02,.14)+anG(291,64,178,88,.14,.28,d)+anD([[465,108],[508,108]],Q.g,d,.28,.33)+anG(506,64,178,88,.33,.47,d,Q.n)+anD([[680,108],[722,108]],Q.g,d,.47,.52)
+ +anG(721,64,178,88,.52,.66,d)+anD([[895,108],[985,108]],Q.g,d,.66,.76)+anD([[810,150],[810,205],[380,205],[380,155]],Q.n,d,.8,.98)
+ +lbl(595,254,'shown slowly here so you can follow it',{s:14,c:Q.d}))}
+
+/* 14 signals */
+{const d=5,run=(p,c)=>anD(p,c,d,0,.999,8);
+add(14,0,anV(ci(56,70,21,'#9fb8a5'),0,.25,d)+anV(ci(56,70,21,'#9fb8a5'),.67,1,d)+run([[110,96],[145,96],[145,46],[195,46],[195,96],[250,96]],Q.r));
+add(14,1,anV(rc(28,76,34,24,pale.g,{r:4}),0,.21,d)+anV(rc(28,76,34,24,pale.g,{r:4}),.73,1,d)+run([[110,96],[135,96],[135,46],[210,46],[210,96],[250,96]],Q.r));
+add(14,2,ci(58,72,33,'#fff')+lbl(58,97,'bar',{s:14})+anT(pl('58,72 58,46',Q.r,4),'-90 58 72;-60 58 72;30 58 72;10 58 72;65 58 72;52 58 72','0;.18;.41;.57;.78;1',d,'rotate')+run([[118,105],[145,92],[165,60],[190,68],[215,44],[250,50]],Q.r));
+add(14,3,run([[128,110],[175,60],[215,60],[250,38]],Q.r))}
+
+/* 15 PNP / NPN wiring, redrawn; dots show which way the current flows and pass behind the labels */
+{const wire=(id,pnp)=>safe(15,()=>{const im=slide(15).querySelector(`img.fig[src*="${id}"]`),L=(x,y,t,o)=>lbl(x,y,t,{s:28,...o});
+const path=pnp?'M160,95 V390 H710 V612 H930 V680':'M920,95 V480 H710 V390 H160 V680';
+const dots=[0,1,2,3,4,5].map(n=>`<circle r="13" fill="${Q.a}" stroke="#fff" stroke-width="4"><animateMotion path="${path}" dur="7s" begin="${-n*7/6}s" repeatCount="indefinite"/></circle>`).join('');
+im.outerHTML=`<svg class="fig pic2" viewBox="0 0 1040 760" style="flex:1;min-height:0;width:100%" role="img" aria-label="${pnp?'PNP: current flows from the sensor into the PLC input':'NPN: current flows out of the PLC input into the sensor'}">`
+ +rc(0,0,1040,760,'#F3F5FB',{r:26})+rc(640,235,330,305,Q.n,{r:14})
+ +pl('70,95 980,95',Q.r,8)+L(70,72,'+24 V',{a:'start',b:1,c:Q.r,s:32})+pl('70,680 980,680',Q.b,8)+L(70,725,'0 V',{a:'start',b:1,c:Q.b,s:32})
+ +pl('160,95 160,290','#8B4513',8)+L(182,200,'brown',{a:'start',c:'#8B4513'})+pl('160,490 160,680',Q.b,8)+L(182,600,'blue',{a:'start',c:Q.b})
+ +pl('360,390 670,390',Q.i,8)+pl('710,400 710,470','#8fa0ff',6)
+ +(pnp?pl('710,500 710,612 930,612 930,680',Q.b,8)+L(738,590,'COM → 0 V',{a:'start',b:1,c:Q.b}):pl('920,95 920,480 750,480',Q.r,8)+L(805,592,'COM → +24 V',{b:1,c:Q.r}))
+ +dots
+ +rc(115,285,250,210,'#444',{r:14})+L(240,378,pnp?'PNP':'NPN',{b:1,c:'#fff',s:48})+L(240,425,'sensor',{c:'#ddd'})
+ +rc(662,360,96,60,'#fff',{r:6})+L(710,400,'IN0',{b:1,c:Q.n})+rc(662,450,96,60,'#fff',{r:6})+L(710,490,'COM',{b:1,c:Q.n})
+ +L(780,300,'NX1P2 input',{b:1,c:'#fff',s:32})+ci(840,380,20,Q.a)+L(840,436,'LED',{c:'#fff'})
+ +L(502,352,'black (signal)',{})
+ +(pnp?ar(425,445,585,445,Q.g,9):ar(585,445,425,445,Q.g,9))+L(502,505,pnp?'current in':'current out',{b:1,c:Q.g,s:30})+'</svg>'});
+wire('b7e3786162',1);wire('c50c94de69',0)}
+
+/* 16 networks */
+{const d=9;add(16,0,rc(150,66,196,40,Q.t,{r:14,s:Q.n})+[135,215,295].map((x,i)=>{const a=i/3;return anV(lbl(248,92,`"${['Meter','Temp','Scale'][i]}, your value?"`,{b:1,s:15,c:Q.n}),a,a+1/3,d)+anD([[74,134],[74,175],[x,175],[x,192]],Q.a,d,a+.01,a+.14)+anG(x-41,192,82,48,a+.14,a+.19,d,Q.g,10)+anD([[x,192],[x,175],[74,175],[74,134]],Q.g,d,a+.19,a+.32)}).join('')+rc(150,114,200,26,'#fff')+lbl(248,132,'one by one, in turn',{c:Q.d}));
+const e=4,sw=[188,154];add(16,1,anD([[70,90],sw,[307,90]],Q.g,e,0,.45)+anD([[70,220],sw,[307,220]],Q.n,e,.1,.55)+anD([[307,90],sw,[70,220]],Q.r,e,.5,.95)+anD([[307,220],sw,[70,90]],Q.g,e,.55,.98)+rc(138,132,100,44,Q.a,{r:8})+lbl(188,160,'Switch',{c:'#fff',b:1,s:17}));
+const train=rc(0,0,70,30,Q.g,{r:8})+rc(76,0,40,30,Q.g,{r:6})+rc(122,0,40,30,Q.g,{r:6})+[14,54,96,142].map(x=>ci(x,32,5,Q.k)).join('')+lbl(35,20,'data',{c:'#fff',b:1});
+add(16,2,rc(100,52,250,48,'#fff')+anT(G(0,58,train),'-165,0;380,0','0;1',4)+[132,208,284].map((x,i)=>anG(x-3,101,56,94,.38+i*.14,.52+i*.14,4,Q.g,8)).join(''))}
+
+/* 17 words */
+{const d=6;set(17,0,G(20,30,axA(120,[5,60,60,5],'0;.45;.75;1',d),.72)+anV(rc(208,24,46,72,'#FFF3D6',{s:'#d9a400',sw:4})+ci(246,60,4,Q.r)+lbl(231,114,'shut: runs',{s:14,b:1,c:Q.g}),0,.45,d)
+ +anV(rc(208,24,46,72,'#fff',{s:'#d9a400',sw:4})+`<polygon points="208,24 188,34 188,108 208,96" fill="#FFF3D6" stroke="#d9a400" stroke-width="3"/>`+lbl(228,122,'open: stops',{s:14,b:1,c:Q.r}),.45,.75,d)+anV(rc(208,24,46,72,'#FFF3D6',{s:'#d9a400',sw:4})+ci(246,60,4,Q.r)+lbl(231,114,'shut: runs',{s:14,b:1,c:Q.g}),.75,1,d));
+add(17,1,[0,1,2].map(i=>anV(ci(36.6,32.6+i*32,14,'#dfe2ef'),0,.15+i*.17,d)).join('')+anV(rc(178,44,80,40,'#b9bed3',{r:8})+lbl(218,70,'wait',{c:'#fff',b:1}),0,.6,d));
+set(17,2,['100','200','300'].map((t,i)=>rc(20+i*84,42,64,44,Q.t,{r:10,s:Q.l})+lbl(52+i*84,70,t,{b:1,s:18,c:Q.d})+(i<2?ar(86+i*84,64,102+i*84,64,Q.d,2):'')+anV(rc(20+i*84,42,64,44,Q.a,{r:10})+lbl(52+i*84,70,t,{b:1,s:18,c:'#fff'})+lbl(52+i*84,30,'now here',{b:1,c:'#a86400',s:14}),i/3,(i+1)/3,d)).join(''));
+add(17,3,blink(rc(34,10,30,21,pale.r,{r:4})))}
+
+/* 18 states */
+add(18,1,blink(rc(155,60,22,50,'#fff'),.8));
+set(18,2,G(28,30,tower('g'))+G(82,112,conv(125),.95)+anT(G(0,78,box(),.9),'80,0;162,0','0;1',2.4));
+add(18,3,blink(rc(166,76,30,36,'#fff'),1.4)+blink(rc(28,56,34,24,pale.a,{r:4}),1.4));
+add(18,4,blink(rc(28,30,34,24,pale.r,{r:4}),.8));
+
+/* 22 sensors: replace the still strip with three moving ones */
+safe(22,()=>{const im=slide(22).querySelector('img.fig[src*="8ecba41d03"]'),d=5,on=(x,y,a,b)=>rc(x-46,y-20,92,30,'#e3e6f2',{r:15})+lbl(x,y+1,'OFF',{b:1,c:Q.d})+anV(rc(x-46,y-20,92,30,Q.g,{r:15})+lbl(x,y+1,'ON',{b:1,c:'#fff'}),a,b,d);
+im.parentElement.outerHTML=scenes(377,275,[
+ [lbl(188,32,'Inductive proximity',{b:1,s:18,c:Q.n})+G(28,96,prox(0),1.9)+anV(ci(51,115,8,Q.a),.4,.7,d)+[0,1,2].map(i=>`<path d="M${162+i*9},${100-i*5} q8,${15+i*5} 0,${30+i*10}" fill="none" stroke="${Q.b}" stroke-width="3"/>`).join('')+anT(rc(190,82,56,68,Q.m)+lbl(218,121,'metal',{b:1,s:14}),'110,0;5,0;5,0;110,0;110,0','0;.4;.7;.95;1',d)+on(188,205,.4,.7),'Metal comes close → ON'],
+ [lbl(188,32,'Photoelectric (seen from above)',{b:1,s:18,c:Q.n})+rc(24,100,44,36,Q.k)+rc(318,98,14,40,Q.m)+anV(pl('70,118 316,118',Q.r,4,{da:'8 6'}),0,.35,d)+anV(pl('70,118 166,118',Q.r,4,{da:'8 6'}),.35,.65,d)+anV(pl('70,118 316,118',Q.r,4,{da:'8 6'}),.65,1,d)+anT(G(166,0,box()),'0,44;0,100;0,150;0,150','0;.5;.95;1',d)+on(188,218,.35,.65),'Box breaks the beam → ON'],
+ [lbl(188,32,'Reed switch on a cylinder',{b:1,s:18,c:Q.n})+G(44,86,cyA([0,1,1,0,0],'0;.35;.6;.9;1',d),1.35)+rc(74,76,36,13,Q.m,{r:3})+rc(146,76,36,13,Q.m,{r:3})+anV(rc(146,76,36,13,Q.a,{r:3}),.3,.65,d)+anV(rc(74,76,36,13,Q.a,{r:3}),.86,1,d)+anV(rc(74,76,36,13,Q.a,{r:3}),0,.05,d)+lbl(164,66,'extended',{s:14})+on(188,205,.3,.65),'Piston magnet arrives → ON']],14)});
+
+/* 23 actuators */
+{const d=6,C1=v=>G(36,70,cyA(v,'0;.1;.25;.5;.65;1',d),.95);
+set(23,0,C1([0,0,1,1,0,0])+pl('60,112 60,140',Q.b,4)+rc(36,140,48,34,Q.m)+anV(rc(36,140,48,34,Q.n)+lbl(60,196,'coil ON',{b:1,s:14,c:Q.n}),.1,.5,d)+anV(lbl(190,196,'coil OFF: spring pushes',{b:1,s:14,c:Q.d}),.5,1,d)+lbl(60,162,'coil',{c:'#fff',s:14})+rc(84,140,46,34,Q.t,{s:Q.n})+pl('134,157 140,146 147,168 154,146 161,168 167,157',Q.d,3)+lbl(212,162,'spring',{s:14}));
+set(23,1,C1([0,0,1,1,0,0])+pl('80,112 80,140',Q.b,4)+pl('125,112 125,140',Q.b,4)+rc(28,140,46,34,Q.m)+rc(74,140,58,34,Q.t,{s:Q.n})+rc(132,140,46,34,Q.m)+anV(rc(28,140,46,34,Q.n),.1,.25,d)+anV(rc(132,140,46,34,Q.a),.5,.65,d)+lbl(51,162,'A',{c:'#fff',b:1})+lbl(155,162,'B',{c:'#fff',b:1})+anV(lbl(139,196,'pulse on A: extend',{b:1,s:14,c:Q.n}),.1,.25,d)+anV(lbl(139,196,'no power: it stays',{b:1,s:14,c:Q.d}),.25,.5,d)+anV(lbl(139,196,'pulse on B: retract',{b:1,s:14,c:'#a86400'}),.5,.65,d)+anV(lbl(139,196,'no power: it stays',{b:1,s:14,c:Q.d}),.65,1,d));
+set(23,2,G(30,85,cyA([0,0,1,1,0,0],'0;.1;.25;.5;.65;1',d))+rc(42,76,26,10,Q.m,{r:3})+rc(104,76,26,10,Q.m,{r:3})+anV(rc(42,76,26,10,Q.a,{r:3})+lbl(139,160,'PLC sees: retracted',{b:1,c:'#a86400'}),0,.12,d)+anV(rc(104,76,26,10,Q.a,{r:3})+lbl(139,160,'PLC sees: extended',{b:1,c:Q.g}),.24,.5,d)+anV(lbl(139,160,'moving …',{c:Q.d}),.12,.24,d)+anV(lbl(139,160,'moving …',{c:Q.d}),.5,.64,d)+anV(rc(42,76,26,10,Q.a,{r:3})+lbl(139,160,'PLC sees: retracted',{b:1,c:'#a86400'}),.64,1,d)+lbl(52,60,'retracted',{s:14})+lbl(140,60,'extended',{s:14}));
+add(23,3,anD([[82,90],[106,90]],Q.g,5,.02,.18,7)+anG(105,59,66,62,.18,.34,5,Q.a,6)+anD([[170,90],[188,90]],Q.g,5,.34,.5,7)+anD([[138,148],[138,170],[46,170],[46,122]],Q.g,5,.55,.95,7))}
+
+/* 25 homing + absolute / relative */
+{const d=6,ax=(v,t)=>G(30,38,axA(230,v,t,d),.95)+rc(149,98,16,14,Q.a,{r:3});
+set(25,1,ax([150,5,5],'0;.7;1')+ar(300,30,250,30,Q.n)+lbl(306,35,'slowly',{a:'start',b:1,c:Q.n})+anV(rc(149,98,16,14,Q.g,{r:3}),.7,1,d));
+set(25,2,ax([5,5,120,120],'0;.3;.7;1')+anV(lbl(157,30,'0 mm',{b:1,c:Q.g,s:18}),0,.35,d)+anV(lbl(270,30,'100 mm',{b:1,c:Q.g,s:18}),.7,1,d));
+const e=8,x=v=>121+8.79*v,m=(c,y)=>`<circle cy="${y}" r="22" fill="${c}" stroke="#fff" stroke-width="6"/>`;
+over(25,'32e411aed0',1520,600,anT(m(Q.n,200),`${x(30)},0;${x(30)},0;${x(100)},0;${x(100)},0`,'0;.1;.4;1',e)+anT(m(Q.a,459),`${x(100)},0;${x(100)},0;${x(110)},0;${x(110)},0;${x(120)},0;${x(120)},0`,'0;.1;.3;.55;.75;1',e)
+ +anV(lbl(1330,70,'1st command',{b:1,s:42,c:Q.d}),.1,.55,e)+anV(lbl(1330,70,'2nd command',{b:1,s:42,c:Q.d}),.55,1,e))}
+
+/* 27 mechanics */
+{set(27,0,G(20,95,axA(120,[0,60,60,0],'0;.45;.55;1',8,rc(83,-65,90,66,Q.a)+lbl(128,-25,'LOAD',{c:'#fff',b:1,s:18}))));
+/* one belt: shakes after a stop, then settles */
+{const ys=[94,52,134,58,128,66,120,75,111,84,103,90,97,94,94],ts=ys.map((_,i)=>i===14?1:+(i*.055).toFixed(3)),n=ys.length-1;
+set(27,1,lbl(139,30,'vibration',{b:1,c:Q.r})+pl('50,94 228,94',Q.l,2,{da:'6 5'})+pl('50,146 228,146',Q.k,5)
+ +`<path d="M50,94 Q139,94 228,94" fill="none" stroke="${Q.a}" stroke-width="5" stroke-linecap="round">${anA('d',ys.map(y=>`M50,94 Q139,${y} 228,94`).join(';'),ts.join(';'),3,`calcMode="spline" keySplines="${Array(n).fill('.4 0 .6 1').join(';')}"`)}</path>`
+ +[50,228].map(x=>ci(x,120,24,Q.k)+ci(x,120,7,Q.m)).join(''))}
+set(27,2,G(10,62,axA(155,[14,70,70,14],'0;.45;.55;1',6),.98)+[['Limit',106,Q.r],['Home',162,Q.a],['Limit',250,Q.r]].map(p=>rc(p[1]-8,132,16,16,p[2],{r:3})+lbl(p[1],170,p[0],{s:14,b:1,c:p[2]})).join(''));
+const d=8;set(27,3,`<g transform="translate(205,204) rotate(-90) scale(.6)">${cyA([1,1,0,0,1],'0;.35;.5;.92;1',d)}</g>`+G(16,48,axA(140,[0,12,12,84,84,0,0],'0;.12;.52;.7;.78;.9;1',d),.98)+anV(lbl(90,140,'axis waits',{b:1,c:Q.r}),0,.5,d)+anV(lbl(90,140,'path clear: go',{b:1,c:Q.g}),.5,1,d))}
+
+/* 28 loose / stiff */
+set(28,0,G(40,32,motor())+pl('142,57 150,44 158,70 166,44 174,57',Q.r,4)+anT(G(180,51,screw(190))+rc(250,34,54,44,Q.n),'-3 180 57;4 180 57;-3 180 57','0;.5;1',.25,'rotate')+G(400,38,cross())+lbl(446,53,'shakes,',{a:'start',b:1})+lbl(446,73,'must run slower',{a:'start',b:1}));
+set(28,1,G(40,32,motor())+rc(142,43,36,28,Q.a,{r:5})+G(178,51,screw(190))+rc(178,86,190,6,Q.l,{r:0})+anT(rc(184,32,54,48,Q.n),'0,0;125,0;125,0;0,0','0;.4;.5;1',3)+G(400,38,tick())+lbl(446,53,'smooth,',{a:'start',b:1})+lbl(446,73,'fast to tune',{a:'start',b:1}));
+
+/* 30 what this means */
+add(30,0,anD([[62,120],[275,120]],Q.g,3,0,.9));
+set(30,1,G(26,78,axA(210,[2,154,154,2],'0;.45;.55;1',6))+pl('128,165 338,165',Q.n,3)+pl('128,158 128,172',Q.n,3)+pl('338,158 338,172',Q.n,3)+lbl(233,190,'stroke (mm)',{b:1,c:Q.n}));
+add(30,2,anD([[50,185],[115,75],[250,75],[325,185]],Q.a,5,0,.9,10));
+
+/* 32 normal path, then the safety path */
+{const d=9;add(32,0,anD([[362,37],[440,37]],Q.g,d,.02,.1)+anD([[617,37],[742,37]],Q.g,d,.12,.24)+anD([[812,60],[885,60]],Q.g,d,.26,.36)+rc(850,102,200,22,'#fff')+anV(lbl(948,118,'motor running',{b:1,c:Q.g}),.36,.8,d)
+ +anG(229,92,88,88,.5,.62,d,Q.r)+anD([[318,125],[440,125]],Q.r,d,.52,.62)+anD([[318,147],[440,147]],Q.r,d,.52,.62)+anD([[617,137],[720,137],[720,75],[745,75]],Q.r,d,.64,.8)+anV(lbl(948,118,'no torque = no movement',{b:1,c:Q.r})+G(925,45,cross(),1.1),.8,1,d))}
+/* 33 three situations */
+add(33,0,[76,112].map(y=>anD([[100,y],[215,y]],Q.a,2,0,.95)).join(''));
+[1,2].forEach(k=>add(33,k,blink(rc(240,98,96,24,'#f1a5a5',{r:12})+lbl(288,115,'STOP',{c:'#fff',b:1}),1)));
+add(33,1,anT(ar(58,12,58,40,Q.r),'0,-8;0,6;0,-8','0;.5;1',1.2));
+
+/* 34 alarms */
+add(34,1,blink(rc(40,56,34,24,pale.a,{r:4}),1.4));add(34,2,blink(rc(24,30,34,24,pale.r,{r:4}),.8));
+add(34,3,[[28,34],[150,34],[28,104],[150,104]].map((p,i)=>anG(p[0]-5,p[1]-5,110,54,i/4,(i+1)/4,6,Q.i)).join(''));
+
+/* 37 commissioning */
+add(37,1,[0,1,2,3].map(i=>anV(ci(50+i*36,160,11,'#e3e6f2',{s:Q.d}),0,.15+i*.2,5)).join('')+rc(170,146,24,24,'#fff')+anV(G(172,150,tick(),.6),.8,1,5));
+set(37,2,G(12,60,axA(90,[2,32,2],'0;.5;1',6),.98)+ar(110,140,195,140,Q.g)+lbl(152,165,'direction?',{b:1}));
+add(37,3,`<line x1="32" y1="112" x2="190" y2="112" stroke="${Q.a}" stroke-width="4" stroke-dasharray="10 16">${anA('stroke-dashoffset','26;0','0;1',.9)}</line>`);
+set(37,4,G(22,110,conv(175))+anT([30,82].map(x=>G(x,76,box(),.95)).join(''),'0,0;52,0','0;1',1)+G(92,24,tick()));
+
+/* 38 walk the signal */
+for(let i=0;i<10;i++){const r=i>4?1:0,x=118+(i%5)*208,y=r?182:16;add(38,0,anG(x-2,y-2,180,154,i/10,(i+1)/10,15,r?Q.g:Q.a))}
+
+/* 41 takeaways */
+add(41,1,anD([[82,102],[212,102]],Q.g,3,0,.7)+anV(ci(238,96,20,'#e9ebf5',{s:Q.m,sw:4}),0,.7,3));
+set(41,2,G(16,90,axA(135,[2,79,2],'0;.5;1',5))+ar(130,172,250,172,Q.a)+lbl(190,196,'millimetres',{b:1}));
+
+/* ----- start from the beginning when a slide opens, stop when it closes, one Pause button per slide ----- */
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;const btns=[];
+document.querySelectorAll('.slide').forEach((sl,i)=>{
+  const v=[...sl.querySelectorAll('svg')].filter(x=>x.querySelector('animate,animateTransform,animateMotion'));if(!v.length)return;
+  const b=document.createElement('button');b.type='button';b.className='anb';
+  b.style.cssText='position:absolute;left:20px;bottom:5px;z-index:6;height:24px;border:none;border-radius:12px;background:#F29D00;color:#fff;font:bold 13px Arial;padding:0 14px;cursor:pointer';
+  const upd=()=>{b.textContent=playing?'❚❚ Pause animation':'▶ Play animation';v.forEach(x=>playing&&sl.classList.contains('on')?x.unpauseAnimations():x.pauseAnimations())};
+  btns.push(upd);b.onclick=e=>{e.stopPropagation();playing=!playing;btns.forEach(f=>f());b.blur()};sl.appendChild(b);
+  let was=null;const chk=()=>{const on=sl.classList.contains('on');if(on===was)return;was=on;if(on)v.forEach(x=>x.setCurrentTime(0));upd()};
+  new MutationObserver(chk).observe(sl,{attributes:true,attributeFilter:['class']});chk()});
+}
 </script>
 </body>
 </html>
